@@ -4,6 +4,7 @@ import { ArrowRight, Gift, LockKeyhole } from 'lucide-react';
 import { getAuthClient, safeReturnPath } from '../auth/client';
 import { useAuth } from '../auth/context';
 import Footer from './Footer';
+import PaymentSettings from './PaymentSettings';
 
 export default function AccountPage() {
   const auth = useAuth();
@@ -71,11 +72,11 @@ export default function AccountPage() {
       </div>}
       {auth.loading && <p role="status" className="mb-5 text-center text-mute">Checking your account…</p>}
       {auth.notice && <p role="status" className="mb-6 rounded-2xl bg-mist p-4 text-sm text-ink">{auth.notice}</p>}
-      {auth.user && !auth.recovery ? <div className="space-y-5 rounded-3xl bg-mist p-7">
+      {auth.user && !auth.recovery ? <><div className="space-y-5 rounded-3xl bg-mist p-7">
         <p className="break-words text-mute">Signed in as {auth.user.email}</p>
-        <Link to={destination} className="btn-primary w-full">My filters <ArrowRight size={18} /></Link>
+        <Link to={destination} className="btn-primary w-full">{destination.startsWith('/my-filters') ? 'My filters' : 'Continue'} <ArrowRight size={18} /></Link>
         <button onClick={() => { void auth.signOut().catch(() => setMessage('Please try signing out again.')); }} className="min-h-12 w-full text-sm text-ink underline underline-offset-4">Sign out</button>
-      </div> : <>
+      </div><PaymentSettings /></> : <>
         {!auth.recovery && mode !== 'reset' && <>
           <div className="flex rounded-2xl bg-mist p-1" aria-label="Account options">
             {(['login', 'signup'] as const).map(option => <button key={option} type="button" aria-pressed={mode === option} onClick={() => { setMode(option); setMessage(''); }} className={`min-h-12 flex-1 rounded-xl text-sm font-medium ${mode === option ? 'bg-white text-ink shadow-sm' : 'text-mute'}`}>{option === 'login' ? 'Sign in' : 'Create free account'}</button>)}

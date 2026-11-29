@@ -1,6 +1,6 @@
 # SMARA member accounts — draft, not activated
 
-Prepared 25 November 2026. Existing public sample camera and the owner's Basic-auth working page remain separate from customer accounts. No production account database or provider application has been created, no migrations have been applied, and no purchases have been granted. This draft must not be presented as working live authentication.
+Updated 29 November 2026. The SMARA Supabase Free project (kphnffydjlszzzkildyg, Tokyo) now has the three migrations below applied. Its four public application tables have RLS enabled. Database transaction tests passed for welcome gifts, purchase replay, refund ordering, restricted write privileges and cross-member isolation; test records were rolled back. Site URL is https://smara.online and callback URLs are /account/ plus /account/?**. Email confirmation remains enabled and the server minimum password length is 10. SMTP, Google/Facebook credentials, Netlify connection variables, Stripe credentials/webhook, product amounts, and real sign-up/payment tests are still pending. Existing public sample camera and owner Basic-auth working page remain separate. This branch is not activated on the live website.
 
 ## Included
 
@@ -13,13 +13,13 @@ Prepared 25 November 2026. Existing public sample camera and the owner's Basic-a
 
 ## Required owner setup before activation
 
-1. Create or select a Supabase **Free** project, preferably in Singapore. Creating the account, accepting terms and entering database credentials must be completed by the owner. Do not commit any credentials.
-2. Run `supabase/migrations/202611250001_member_filter_access.sql`, then `202611250002_free_moonlit_welcome.sql` in its SQL editor. Confirm RLS is enabled and that anonymous/authenticated users cannot insert, update or delete grants. The second migration grants **Moonlit Mandala** as the exclusive free account welcome gift after email confirmation, including verified Google/Facebook users. It also backfills confirmed members. Existing grants and revocations are preserved; browser metadata cannot choose or grant a gift.
+1. The existing SMARA **Free** project was selected by the owner. Keep its region and free plan; no paid upgrade was made. Do not commit credentials.
+2. Already applied: `supabase/migrations/202611250001_member_filter_access.sql`, `202611250002_free_moonlit_welcome.sql`, and `202611290001_stripe_purchases.sql` in the owner SQL editor. Confirm RLS is enabled and that anonymous/authenticated users cannot insert, update or delete grants. The second migration grants **Moonlit Mandala** as the exclusive free account welcome gift after email confirmation, including verified Google/Facebook users. It also backfills confirmed members. Existing grants and revocations are preserved; browser metadata cannot choose or grant a gift.
 3. Set Supabase Auth Site URL to `https://smara.online`; allow `https://smara.online/account/` as the callback URL. Preserve the callback query string. Enable email confirmation. Set minimum password length to at least 10 on the server too.
 4. Configure custom SMTP, e.g. the existing Resend service and a verified `smara.online` sender. Supabase's default sender is only for testing and cannot deliver public sign-ups. Test confirmations and password recovery to an external address.
 5. Google: create an OAuth web client in the owner's Google Cloud project; use the project's exact Supabase `/auth/v1/callback` URL. Enable the provider in Supabase with its client ID and secret. Publish the Google consent configuration for the intended audience. Request only basic identity/email scope.
 6. Facebook: configure a Facebook Login application in the owner's Meta developer account, with the exact Supabase callback. Supply required public privacy/data-deletion information and complete any Meta requirements for a live application. Add its app ID and app secret in Supabase. Instagram is not equivalent to Facebook identity login.
-7. Set these variables in Netlify (Functions **and Edge Functions** scopes): `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `AUTH_GOOGLE_ENABLED=true`, `AUTH_FACEBOOK_ENABLED=true`. Provider flags must remain false until actually working. Use a public publishable/legacy anon key, never a secret/service-role key. Provider secrets belong only in Supabase provider settings. No service-role key is needed by this website for login or reading grants.
+7. Set these variables in Netlify (Functions **and Edge Functions** scopes): `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `AUTH_GOOGLE_ENABLED=true`, `AUTH_FACEBOOK_ENABLED=true`. Provider flags must remain false until actually working. Use a public publishable/legacy anon key, never a secret/service-role key. Provider secrets belong only in Supabase provider settings. No service-role key is needed for login or reading grants. Billing does require `SUPABASE_SERVICE_ROLE_KEY` in **Functions only**; never expose it through public configuration, build-time VITE variables, or client bundles.
 8. Verify the build/deploy against this branch in a controlled environment. The session endpoint currently allows production Origin `https://smara.online`; local layout previews deliberately cannot create real media sessions.
 
 ## Required real-project validation
@@ -30,12 +30,24 @@ Create two test accounts. Both must receive Moonlit Mandala automatically only a
 
 The owner selected **Moonlit Mandala** as the exclusive free filter for free account holders. The sign-up heading, tabs, submit button, navigation labels and locked collection prompt now say “free account”. The offer reads: “Create your free account and unlock Moonlit Mandala — an exclusive free AR filter, just for members. No purchase needed.” It is the member welcome gift, not a payment-dependent unlock. The gift still requires a confirmed account and retains server-side media protection. The offer remains in the unpublished account-system draft until backend setup and real-project validation are complete.
 
-## Purchase integration remains separate
+## Stripe checkout draft — not activated
 
-No checkout is active yet. Connect verified payment-provider webhooks only after products/prices are decided. Associate each purchase with a verified SMARA user ID, verify webhook authenticity, make grants idempotent, and handle refunds/revocations server-side. Do not trust customer-supplied filter slugs or a successful-return URL as proof of payment. Waterfall is only a static placeholder; do not sell working access until its camera/video exists. Before activation, establish the store's privacy, refund, access-duration and account-deletion practices.
+- Official Stripe SDK, signed raw-body webhook verification, server-selected customer/price, confirmed-user session checks, and optional Stripe card saving. Card numbers never enter SMARA's database. Setup mode does not charge or authorize off-session billing.
+- `/account/` has add/manage payment methods. Stripe customer portal must enable payment-method updates. Set `STRIPE_PORTAL_CONFIGURATION_ID` if using a dedicated portal configuration.
+- Only Mountain Mandala can be purchased. Configure one-time prices with `STRIPE_MOUNTAIN_PRICE_ID` (SGD) and optionally `STRIPE_MOUNTAIN_USD_PRICE_ID` (USD). The UI offers SGD/USD only when their configured Stripe prices are active and valid. Amounts are still awaiting the owner. No charge or paid product has been created.
+- Functions-only settings: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, price IDs and `STRIPE_CHECKOUT_ENABLED=true` only after validation. Keep checkout disabled until then.
+- Endpoint: `https://smara.online/.netlify/functions/stripe-webhook`. Subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, and `charge.dispute.created`.
+- Payment receipts are mapped to an authenticated member through the trusted `stripe_customers` table. `record_smara_purchase` is service-role-only and idempotent. Refund/dispute blocks handle out-of-order delivery; replay cannot restore manually revoked access. Full refunds and disputes remove the affected Stripe grant; partial refunds retain access. The welcome gift is preserved.
+- The return page polls verified entitlements for up to 30 seconds. It never grants access from query parameters. Test-mode checkout, webhook retry, cancelled/failed payment, refunds and duplicate deliveries still need end-to-end validation before live activation.
+
+Connect verified payment-provider webhooks only after products/prices are decided. Associate each purchase with a verified SMARA user ID, verify webhook authenticity, make grants idempotent, and handle refunds/revocations server-side. Do not trust customer-supplied filter slugs or a successful-return URL as proof of payment. Waterfall is only a static placeholder; do not sell working access until its camera/video exists. Before activation, establish the store's privacy, refund, access-duration and account-deletion practices.
 
 ## Plan limits checked
 
 Supabase Free includes 50,000 monthly active users and a 500 MB database. Free projects pause after one week of inactivity. Video-hosting bandwidth still belongs to the existing website plan. SMTP and payment providers have their own quotas/fees. Do not upgrade or enable paid add-ons without the owner's approval.
 
 References: https://supabase.com/pricing ; https://supabase.com/docs/guides/auth/auth-smtp ; https://supabase.com/docs/guides/auth/social-sign-in/auth-google ; https://supabase.com/docs/guides/auth/social-sign-in/auth-facebook
+
+## Keep filters close
+
+`/my-filters/` includes home-screen instructions and a standalone web manifest starting at the private library. This is an app-like shortcut, not an offline promise: internet is required for sign-in and loading videos. There is no service worker caching private videos or grants. Test home-screen installation on real iOS/Android devices.
