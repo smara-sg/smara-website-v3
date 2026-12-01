@@ -114,7 +114,7 @@ function CollectionCards() {
 function BuyYourOwnPage() {
   return <div className="min-h-screen bg-white">
     <main className="mx-auto min-h-[60vh] max-w-5xl px-6 pb-24 pt-24 text-center md:pt-32">
-      <h1 className="display">Buy your own!</h1>
+      <h1 className="display">Collect yours now!</h1>
       <p className="lede mx-auto mt-8 max-w-2xl">Collect a SMARA filter of your own.</p>
       <CollectionCards />
     </main>

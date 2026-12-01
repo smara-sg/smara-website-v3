@@ -35,7 +35,7 @@ export default function Navigation() {
           <NavLink to="/gallery" className={linkClass} onClick={closeMenu}>Artwork</NavLink>
           <NavLink to="/events" className={linkClass} onClick={closeMenu}>Events</NavLink>
           <NavLink to="/ar-experience" className={linkClass} onClick={closeMenu}>Augment Reality (AR) Experience</NavLink>
-          <NavLink to="/buy-your-own" className={linkClass} onClick={closeMenu}>Buy your own!</NavLink>
+          <NavLink to="/buy-your-own" className={linkClass} onClick={closeMenu}>Collect yours now!</NavLink>
           <NavLink to="/about" className={linkClass} onClick={closeMenu}>About</NavLink>
         </div>
 
@@ -46,7 +46,7 @@ export default function Navigation() {
           <NavLink
             to="/buy-your-own"
             aria-label="Cart"
-            title="Buy your own!"
+            title="Collect yours now!"
             onClick={closeMenu}
             className="inline-flex h-12 w-12 items-center justify-center rounded-full text-ink transition-colors hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
@@ -70,7 +70,7 @@ export default function Navigation() {
             <NavLink to="/gallery" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>Artwork</NavLink>
             <NavLink to="/events" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>Events</NavLink>
             <NavLink to="/ar-experience" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>Augment Reality (AR) Experience</NavLink>
-            <NavLink to="/buy-your-own" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>Buy your own!</NavLink>
+            <NavLink to="/buy-your-own" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>Collect yours now!</NavLink>
             <NavLink to="/about" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>About</NavLink>
             <NavLink to="/my-filters" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>My filters</NavLink>
             <NavLink to="/account" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>{user ? 'My account' : 'Sign in / Create free account'}</NavLink>

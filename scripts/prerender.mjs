@@ -29,7 +29,7 @@ const markers = {
   '/events': 'SMARA Events',
   '/about': 'About SMARA',
   '/ar-experience': 'Augment Reality (AR) Experience',
-  '/buy-your-own': 'Buy your own!',
+  '/buy-your-own': 'Collect yours now!',
   '/ar-camera': 'SMARA AR camera',
   '/hiddenpage': 'hidden: working filters',
   '/hiddenpage/camera': 'SMARA AR camera',

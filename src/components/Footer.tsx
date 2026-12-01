@@ -7,7 +7,7 @@ const Footer = () => {
     { to: '/', label: 'Home' },
     { to: '/gallery', label: 'Gallery' },
     { to: '/events', label: 'Events' },
-    { to: '/buy-your-own', label: 'Buy your own!' },
+    { to: '/buy-your-own', label: 'Collect yours now!' },
     { to: '/about', label: 'About' },
   ];
 

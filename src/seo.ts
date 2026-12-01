@@ -29,7 +29,7 @@ const pages: Record<string, { title: string; description: string }> = {
       'Join our community for workshops, retreats, and gatherings focused on self-gaze meditation and mindful living.',
   },
   '/buy-your-own': {
-    title: 'Buy your own! | SMARA',
+    title: 'Collect yours now! | SMARA',
     description: 'Explore SMARA filters to collect for your own mindful moments.',
   },
   '/ar-experience': {
