@@ -74,6 +74,7 @@ function ArFilterCard({ sample, onQr }: { sample: ArSample; onQr: (sample: ArSam
       <Link to={filterPath(sample.slug)} target="_blank" rel="noopener noreferrer" aria-label={`Share ${sample.name}`} className="inline-flex min-h-12 items-center gap-2 hover:text-ink"><Link2 size={18} strokeWidth={1.5} aria-hidden="true" />share</Link>
       <button type="button" onClick={() => onQr(sample)} aria-label={`QR code for ${sample.name}`} className="inline-flex min-h-12 items-center gap-2 hover:text-ink"><QrCode size={18} strokeWidth={1.5} aria-hidden="true" />QR code</button>
     </div>
+    <p className="mt-1 text-center text-sm leading-relaxed text-mute">For best experience, use Google Chrome</p>
   </li>;
 }
 
