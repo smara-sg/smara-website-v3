@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import Stripe from 'stripe';
-import { createBillingHandler, createWebhookHandler, ORIGIN } from '../netlify/lib/billing.mjs';
+import { createBillingHandler, createBillingServices, createWebhookHandler, ORIGIN } from '../netlify/lib/billing.mjs';
 import { SESSION_COOKIE } from '../netlify/lib/member-access.mjs';
 
 const token = 'a-valid-session-token-for-tests';
 const stripeSigner = new Stripe('sk_test_placeholder');
+test('billing stays inactive until explicitly enabled, even when credentials are present', () => {
+  const env = { SUPABASE_URL: 'https://example.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test', SUPABASE_SERVICE_ROLE_KEY: 'server-test-placeholder', STRIPE_SECRET_KEY: 'sk_test_placeholder' };
+  assert.equal(createBillingServices(env).configured, false);
+  assert.equal(createBillingServices({ ...env, STRIPE_BILLING_ENABLED: 'true' }).configured, true);
+});
 function fixture() {
   const calls = [];
   const services = {

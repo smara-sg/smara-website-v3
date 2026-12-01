@@ -1,9 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CreditCard } from 'lucide-react';
 
 export default function PaymentSettings() {
+  const [available, setAvailable] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch('/.netlify/functions/shop-config', { signal: controller.signal })
+      .then(async response => response.ok ? response.json() : {})
+      .then(data => { if (!controller.signal.aborted) setAvailable(data.billingAvailable === true); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
   async function open(action: 'add' | 'manage') {
     setBusy(true); setError('');
     try {
@@ -15,6 +24,7 @@ export default function PaymentSettings() {
       window.location.assign(url.href);
     } catch (e) { setError(e instanceof Error ? e.message : 'Please try again shortly.'); setBusy(false); }
   }
+  if (!available) return null;
   return <section className="mt-8 rounded-3xl border border-line p-6">
     <h2 className="flex items-center gap-2 text-lg font-semibold text-ink"><CreditCard size={20} strokeWidth={1.5} />Payment methods</h2>
     <p className="mt-3 text-sm leading-relaxed text-mute">Optionally save a payment method securely with Stripe for easier future purchases. SMARA never stores your card number. Adding a card does not make a purchase.</p>

@@ -13,5 +13,5 @@ export const handler = async () => {
       } catch { /* Unverified prices stay unavailable. */ }
     }));
   }
-  return { statusCode: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=120' }, body: JSON.stringify({ prices }) };
+  return { statusCode: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=120' }, body: JSON.stringify({ prices, billingAvailable: services.configured }) };
 };

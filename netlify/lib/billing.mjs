@@ -7,7 +7,7 @@ export const reply = (statusCode, body) => ({ statusCode, headers: privateHeader
 
 export function createBillingServices(env = process.env, fetcher = fetch) {
   const auth = createMemberService({ url: env.SUPABASE_URL, key: env.SUPABASE_PUBLISHABLE_KEY, fetcher });
-  const configured = auth.configured && !!env.SUPABASE_SERVICE_ROLE_KEY && !!env.STRIPE_SECRET_KEY;
+  const configured = auth.configured && !!env.SUPABASE_SERVICE_ROLE_KEY && !!env.STRIPE_SECRET_KEY && env.STRIPE_BILLING_ENABLED === 'true';
   const stripe = env.STRIPE_SECRET_KEY ? new Stripe(env.STRIPE_SECRET_KEY, { maxNetworkRetries: 2, timeout: 10000 }) : null;
   async function database(path, options = {}) {
     const response = await fetcher(`${env.SUPABASE_URL}/rest/v1/${path}`, {
