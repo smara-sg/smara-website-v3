@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Camera, Link2, QrCode, ShoppingBasket } from 'lucide-react';
+import { Camera, Link2, QrCode } from 'lucide-react';
 import { Routes, Route, Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import FilterQrDialog from './components/FilterQrDialog';
 import OptimizedImage from './components/OptimizedImage';
@@ -19,6 +19,11 @@ import NotFoundPage from './components/NotFoundPage';
 import PageSeo from './components/PageSeo';
 import Footer from './components/Footer';
 import DayNightBackdrop from './components/DayNightBackdrop';
+import CollectFilterButton from './components/CollectFilterButton';
+import AuthProvider from './auth/AuthProvider';
+import AccountPage from './components/AccountPage';
+import MyFiltersPage, { MemberAccess } from './components/MyFiltersPage';
+import { memberSamples } from './auth/filterCatalog';
 
 function Home() {
   return (
@@ -46,9 +51,9 @@ const workingArSamples: ArSample[] = [
   { name: 'Mountain Mandala', slug: 'mountain-mandala', image: '/images/ar-mandala-3b.jpg', video: '/hiddenpage/media/mountain-mandala.mp4', embeddedLogo: true },
 ];
 const collectionSamples = [
-  { name: 'Moonlit Mandala', image: '/images/ar-mandala-2g.jpg' },
-  { name: 'Mountain Mandala', image: '/images/ar-mandala-3b.jpg' },
-  { name: 'Waterfall and Kingfisher', image: '/images/ar-waterfall-kingfisher.jpg', showBrand: true },
+  { name: 'Moonlit Mandala', slug: 'moonlit-mandala', image: '/images/ar-mandala-2g.jpg' },
+  { name: 'Mountain Mandala', slug: 'mountain-mandala', image: '/images/ar-mandala-3b.jpg' },
+  { name: 'Waterfall and Kingfisher', slug: 'waterfall-kingfisher', image: '/images/ar-waterfall-kingfisher.jpg', showBrand: true },
 ];
 const overlayClass = 'flex min-h-11 max-w-full flex-col items-center justify-center gap-3 px-3 py-3 text-[22px] font-semibold leading-tight text-white [text-shadow:0_2px_3px_rgba(0,0,0,1),0_0_12px_rgba(0,0,0,0.95),0_0_3px_rgba(255,255,255,0.5)] [&>svg]:shrink-0 [&>svg]:[filter:drop-shadow(0_2px_3px_rgba(0,0,0,0.95))_drop-shadow(0_0_5px_rgba(255,255,255,0.65))]';
 
@@ -100,9 +105,7 @@ function CollectionCards() {
               <span className="text-[3.1cqw] font-normal leading-none tracking-[0.27em] text-white">SMARA</span>
             </div>}
             <div className="absolute inset-0 grid place-items-center p-3">
-              <button type="button" disabled aria-label={`Collect ${sample.name} — purchase link not yet available`} className={overlayClass}>
-                <ShoppingBasket size={72} strokeWidth={1.5} aria-hidden="true" /><span>collect this filter!</span>
-              </button>
+              <CollectFilterButton slug={sample.slug} className={overlayClass} />
             </div>
           </li>)}
         </ul>);
@@ -161,8 +164,9 @@ function StandaloneCameraPage({ working = false }: { working?: boolean }) {
 
 function App() {
   const { pathname } = useLocation();
-  const cameraPage = ['/ar-camera', '/hiddenpage/camera'].includes(pathname.replace(/\/$/, ''));
+  const cameraPage = ['/ar-camera', '/hiddenpage/camera', '/my-filters/camera'].includes(pathname.replace(/\/$/, ''));
   return (
+    <AuthProvider>
     <div className="min-h-screen">
       <PageSeo />
       {!cameraPage && <Navigation />}
@@ -177,14 +181,30 @@ function App() {
         <Route path="/hiddenpage" element={<ArExperiencePage key="working" working />} />
         <Route path="/hiddenpage/camera" element={<StandaloneCameraPage key="working-camera" working />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/account" element={<AccountPage />} />
+        <Route path="/my-filters" element={<MyFiltersPage />} />
+        <Route path="/my-filters/camera" element={<MemberCameraPage />} />
         <Route path="/art-cards" element={<ArtCardsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </div>
+    </AuthProvider>
   );
 }
 
 export default App;
+
+function MemberCameraPage() {
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const sample = memberSamples.find(value => value.slug === params.get('filter'));
+  return <main className="min-h-[100dvh] bg-white text-ink">
+    <h1 className="sr-only">SMARA AR camera</h1>
+    <MemberAccess filter={sample?.slug ?? 'unknown'}>
+      {sample && <Suspense fallback={<p role="status" className="p-8 text-center">Opening your AR experience…</p>}><CameraExperience sample={sample} onClose={() => navigate('/my-filters/')} /></Suspense>}
+    </MemberAccess>
+  </main>;
+}
 
 
 
