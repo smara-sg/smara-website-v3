@@ -8,10 +8,11 @@ export type AuthState = {
   recovery: boolean;
   notice: string;
   providers: { google: boolean; facebook: boolean };
+  identityLinking: boolean;
   signOut: () => Promise<void>;
 };
 export const AuthContext = createContext<AuthState>({
   user: null, loading: true, available: false, recovery: false, notice: '',
-  providers: { google: false, facebook: false }, signOut: async () => {},
+  providers: { google: false, facebook: false }, identityLinking: false, signOut: async () => {},
 });
 export const useAuth = () => useContext(AuthContext);

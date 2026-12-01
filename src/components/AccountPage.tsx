@@ -5,6 +5,8 @@ import { getAuthClient, safeReturnPath } from '../auth/client';
 import { useAuth } from '../auth/context';
 import Footer from './Footer';
 import PaymentSettings from './PaymentSettings';
+import SocialProfiles from './SocialProfiles';
+import LinkedSignIns from './LinkedSignIns';
 
 export default function AccountPage() {
   const auth = useAuth();
@@ -76,14 +78,14 @@ export default function AccountPage() {
         <p className="break-words text-mute">Signed in as {auth.user.email}</p>
         <Link to={destination} className="btn-primary w-full">{destination.startsWith('/my-filters') ? 'My filters' : 'Continue'} <ArrowRight size={18} /></Link>
         <button onClick={() => { void auth.signOut().catch(() => setMessage('Please try signing out again.')); }} className="min-h-12 w-full text-sm text-ink underline underline-offset-4">Sign out</button>
-      </div><PaymentSettings /></> : <>
+      </div><LinkedSignIns key={`signins-${auth.user.id}`} /><SocialProfiles key={auth.user.id} userId={auth.user.id} /><PaymentSettings /></> : <>
         {!auth.recovery && mode !== 'reset' && <>
           <div className="flex rounded-2xl bg-mist p-1" aria-label="Account options">
             {(['login', 'signup'] as const).map(option => <button key={option} type="button" aria-pressed={mode === option} onClick={() => { setMode(option); setMessage(''); }} className={`min-h-12 flex-1 rounded-xl text-sm font-medium ${mode === option ? 'bg-white text-ink shadow-sm' : 'text-mute'}`}>{option === 'login' ? 'Sign in' : 'Create free account'}</button>)}
           </div>
           {(auth.providers.google || auth.providers.facebook) && <div className="my-6 space-y-3">
             {auth.providers.google && <button disabled={disabled} onClick={() => void social('google')} className="min-h-12 w-full rounded-2xl border border-line bg-white px-4 text-ink disabled:opacity-50">Continue with Google</button>}
-            {auth.providers.facebook && <button disabled={disabled} onClick={() => void social('facebook')} className="min-h-12 w-full rounded-2xl border border-line bg-white px-4 text-ink disabled:opacity-50">Continue with Facebook</button>}
+            {auth.providers.facebook && <details className="rounded-2xl border border-line p-4 text-sm text-ink"><summary className="cursor-pointer">Other sign-in options</summary><button disabled={disabled} onClick={() => void social('facebook')} className="mt-3 min-h-12 w-full rounded-2xl border border-line bg-white px-4 text-ink disabled:opacity-50">Continue with Facebook / Meta</button></details>}
             <p className="pt-2 text-center text-sm text-mute">or use your email</p>
           </div>}
         </>}
@@ -96,7 +98,7 @@ export default function AccountPage() {
         {!auth.recovery && <button onClick={() => { setMode(mode === 'reset' ? 'login' : 'reset'); setMessage(''); }} className="mt-5 min-h-12 w-full text-sm text-mute underline underline-offset-4">{mode === 'reset' ? 'Back to sign in' : 'Forgot your password?'}</button>}
       </>}
       {message && <p role={failed ? 'alert' : 'status'} className={`mt-6 rounded-2xl p-4 text-sm ${failed ? 'bg-red-50 text-red-800' : 'bg-mist text-ink'}`}>{message}</p>}
-      <p className="mt-8 text-center text-xs leading-relaxed text-mute">Your free account keeps your exclusive Moonlit Mandala filter and purchased filters together, ready whenever you need a pause.</p>
+      <p className="mt-8 text-center text-sm leading-relaxed text-mute">One free SMARA account keeps your filters and purchases together. Already registered? Sign in to your existing account before linking another sign-in option.</p>
     </main><Footer />
   </div>;
 }

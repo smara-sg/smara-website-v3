@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-type AuthConfig = { url: string; publicKey: string; google: boolean; facebook: boolean };
+type AuthConfig = { url: string; publicKey: string; google: boolean; facebook: boolean; identityLinking: boolean };
 let pending: Promise<{ client: SupabaseClient; config: AuthConfig }> | undefined;
 
 export function getAuthClient() {

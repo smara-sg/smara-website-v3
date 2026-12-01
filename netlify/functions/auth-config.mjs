@@ -12,5 +12,6 @@ export const handler = async () => {
     url, publicKey,
     google: process.env.AUTH_GOOGLE_ENABLED === 'true',
     facebook: process.env.AUTH_FACEBOOK_ENABLED === 'true',
+    identityLinking: process.env.AUTH_IDENTITY_LINKING_ENABLED === 'true',
   }) };
 };

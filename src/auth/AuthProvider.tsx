@@ -6,7 +6,7 @@ import { AuthContext, type AuthState } from './context';
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<Omit<AuthState, 'signOut'>>({
     user: null, loading: true, available: false, recovery: false, notice: '',
-    providers: { google: false, facebook: false },
+    providers: { google: false, facebook: false }, identityLinking: false,
   });
   useEffect(() => {
     let active = true;
@@ -31,7 +31,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     };
     void getAuthClient().then(({ client, config }) => {
       if (!active) return;
-      setState(current => ({ ...current, available: true, providers: { google: config.google, facebook: config.facebook } }));
+      setState(current => ({ ...current, available: true, providers: { google: config.google, facebook: config.facebook }, identityLinking: config.identityLinking === true }));
       const { data } = client.auth.onAuthStateChange((event, session) => {
         // Do not call another auth method while inside Supabase's session lock.
         queueMicrotask(() => { if (active) void sync(session, event === 'PASSWORD_RECOVERY'); });
