@@ -78,7 +78,10 @@ const Footer = () => {
           <p suppressHydrationWarning>
             © {new Date().getFullYear()} SMARA. All rights reserved.
           </p>
-          <p>Mindful technology for inner peace</p>
+          <div className="flex gap-4">
+            <a href="/privacy/" className="hover:text-ink">Privacy</a>
+            <p>Mindful technology for inner peace</p>
+          </div>
         </div>
       </div>
     </footer>
