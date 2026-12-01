@@ -44,7 +44,7 @@ function Home() {
 import type { ArSample } from './ar/types';
 
 const publicArSamples: ArSample[] = [
-  { name: 'Tropical Mandala', slug: 'tropical-mandala', image: '/images/ar-mandala-1h.jpg', video: '/images/ar-mandala-1h.mp4', embeddedLogo: true },
+  { name: 'Tropical Mandala', slug: 'tropical-mandala', image: '/images/ar-mandala-1h.jpg', video: '/images/ar-mandala-001i.mp4', embeddedLogo: true },
 ];
 const workingArSamples: ArSample[] = [
   { name: 'Moonlit Mandala', slug: 'moonlit-mandala', image: '/images/ar-mandala-2g.jpg', video: '/hiddenpage/media/moonlit-mandala.mp4', embeddedLogo: true },
