@@ -33,7 +33,7 @@ const pages: Record<string, { title: string; description: string }> = {
     description: 'Explore SMARA filters to collect for your own mindful moments.',
   },
   '/ar-experience': {
-    title: 'Augment Reality (AR) Experience | SMARA',
+    title: 'Augmented Reality (AR) Experience | SMARA',
     description: 'Explore SMARA’s interactive augmented reality camera filters as they become available.',
   },
   '/ar-camera': {

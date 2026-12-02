@@ -44,7 +44,7 @@ function Home() {
 import type { ArSample } from './ar/types';
 
 const publicArSamples: ArSample[] = [
-  { name: 'Tropical Mandala', slug: 'tropical-mandala', image: '/images/ar-mandala-1h.jpg', video: '/images/ar-mandala-001i.mp4', embeddedLogo: true },
+  { name: 'Tropical Mandala', slug: 'tropical-mandala', image: '/images/ar-mandala-1h.jpg', video: '/images/ar-mandala-001h.mp4', embeddedLogo: true },
 ];
 const workingArSamples: ArSample[] = [
   { name: 'Moonlit Mandala', slug: 'moonlit-mandala', image: '/images/ar-mandala-2g.jpg', video: '/hiddenpage/media/moonlit-mandala.mp4', embeddedLogo: true },
@@ -133,7 +133,7 @@ function ArExperiencePage({ working = false }: { working?: boolean }) {
   if (selectedSample) return <ServerRedirect to={filterPath(selectedSample.slug)} />;
   return <div className="min-h-screen bg-white">
     <main className="mx-auto min-h-[60vh] max-w-5xl px-6 pb-24 pt-24 text-center md:pt-32">
-      <h1 className="display">{working ? 'hidden: working filters' : 'Augment Reality (AR) Experience'}</h1>
+      <h1 className="display">{working ? 'hidden: working filters' : 'Augmented Reality (AR) Experience'}</h1>
       {allowed ? <>
         <ul aria-label={working ? 'Working AR filters' : 'AR filter samples'} className={working ? 'mx-auto mt-10 grid max-w-xl grid-cols-1 gap-6 min-[480px]:grid-cols-2' : 'mx-auto mt-10 w-full max-w-[22rem] md:max-w-[15rem]'}>
           {(working ? workingArSamples : publicArSamples).map(sample => <ArFilterCard key={sample.slug} sample={sample} onQr={setQrSample} />)}
