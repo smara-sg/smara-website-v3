@@ -5,6 +5,7 @@ import { startPersonRenderer, warmPersonRenderer } from '../ar/personRenderer';
 import { needsMobileMaskCompatibility } from '../ar/compatibility';
 import { personPlacement } from '../ar/framing';
 import { drawBeachForeground } from '../ar/beachForeground';
+import { createBeachBranding, drawBeachBranding } from '../ar/beachBranding';
 import type { ArSample } from '../ar/types';
 
 const arLogo = '/images/smara-ar-logo.png';
@@ -115,6 +116,9 @@ export default function CameraExperience({ sample, onClose }: { sample: ArSample
     if (rightLeaves) rightLeaves.src = '/images/lotus-foreground-leaves-right-v2.png';
     const beachBush = slug === 'tropical-mandala-working' ? new Image() : undefined;
     if (beachBush) beachBush.src = '/images/beach-foreground-bush.png';
+    const beachBrandSource = beachBush ? new Image() : undefined;
+    if (beachBrandSource) beachBrandSource.src = '/images/smara-foreground-logo-source.png';
+    let beachBranding: HTMLCanvasElement | undefined;
 
     // Build the soft cloud once; only its position changes during compositing.
     const skyMist = leaves ? document.createElement('canvas') : undefined;
@@ -206,6 +210,8 @@ export default function CameraExperience({ sample, onClose }: { sample: ArSample
           ctx.restore();
         }
       }
+      // Keep both the logo and wordmark in front of the person in every capture.
+      if (beachBranding) drawBeachBranding(ctx, beachBranding, output.width, output.height);
       if (!embeddedLogo) {
         ctx.save();
         ctx.shadowColor = 'rgba(255, 255, 255, 0.75)';
@@ -221,8 +227,9 @@ export default function CameraExperience({ sample, onClose }: { sample: ArSample
       try {
         await Promise.all([background.decode(), embeddedLogo ? Promise.resolve() : logo.decode()]);
         // A missing decorative asset must not stop the camera experience.
-        await Promise.all([leaves, rightLeaves, beachBush].map(sprite => sprite?.decode().catch(() => undefined)));
+        await Promise.all([leaves, rightLeaves, beachBush, beachBrandSource].map(sprite => sprite?.decode().catch(() => undefined)));
         if (!active) return;
+        if (beachBrandSource?.complete && beachBrandSource.naturalWidth) beachBranding = createBeachBranding(beachBrandSource);
         stopPersonRenderer = startPersonRenderer(feed!, foreground, facing === 'user', () => {
           if (!active) return;
           firstFrame = false;
