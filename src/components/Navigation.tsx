@@ -12,7 +12,11 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 export default function Navigation() {
   const { user } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const closeMenu = () => setIsMenuOpen(false);
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
+  const closeMenu = () => {
+    setIsMenuOpen(false);
+    setIsAccountOpen(false);
+  };
 
   return (
     <nav className="sticky top-0 z-50 border-b border-black/5 bg-white/95 backdrop-blur-xl">
@@ -73,8 +77,22 @@ export default function Navigation() {
             <NavLink to="/buy-your-own" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>Collect yours now!</NavLink>
             <NavLink to="/about" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>About</NavLink>
             <div role="group" aria-label="My account" className="flex flex-col">
-              <NavLink to="/account" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>{user ? 'My account' : 'Sign in / Create free account'}</NavLink>
-              <NavLink to="/my-filters" className="ml-6 rounded-xl px-3 py-3 text-base text-mute hover:text-ink" onClick={closeMenu}>My filters</NavLink>
+              <div className="flex items-center">
+                <NavLink to="/account" className="min-w-0 rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>{user ? 'My account' : 'Sign in / Create free account'}</NavLink>
+                <button
+                  type="button"
+                  aria-label={isAccountOpen ? 'Hide My filters' : 'Show My filters'}
+                  aria-expanded={isAccountOpen}
+                  aria-controls="account-filter-submenu"
+                  onClick={() => setIsAccountOpen(open => !open)}
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  <svg width="10" height="7" viewBox="0 0 10 7" fill="currentColor" aria-hidden="true" className={`transition-transform duration-200 motion-reduce:transition-none ${isAccountOpen ? 'rotate-180' : ''}`}><path d="M0 0h10L5 7z" /></svg>
+                </button>
+              </div>
+              <div id="account-filter-submenu" hidden={!isAccountOpen}>
+                <NavLink to="/my-filters" className="ml-6 block rounded-xl px-3 py-3 text-base text-mute hover:text-ink" onClick={closeMenu}>My filters</NavLink>
+              </div>
             </div>
           </div>
         </div>
