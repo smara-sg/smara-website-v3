@@ -4,6 +4,7 @@ import { createNarrationTransport, withNarrationPause } from '../ar/narration';
 import { startPersonRenderer, warmPersonRenderer } from '../ar/personRenderer';
 import { needsMobileMaskCompatibility } from '../ar/compatibility';
 import { personPlacement } from '../ar/framing';
+import { drawBeachForeground } from '../ar/beachForeground';
 import type { ArSample } from '../ar/types';
 
 const arLogo = '/images/smara-ar-logo.png';
@@ -112,6 +113,8 @@ export default function CameraExperience({ sample, onClose }: { sample: ArSample
     if (leaves) leaves.src = '/images/lotus-foreground-leaves-left-v2.png';
     const rightLeaves = leaves ? new Image() : undefined;
     if (rightLeaves) rightLeaves.src = '/images/lotus-foreground-leaves-right-v2.png';
+    const beachBush = slug === 'tropical-mandala-working' ? new Image() : undefined;
+    if (beachBush) beachBush.src = '/images/beach-foreground-bush.png';
 
     // Build the soft cloud once; only its position changes during compositing.
     const skyMist = leaves ? document.createElement('canvas') : undefined;
@@ -185,6 +188,7 @@ export default function CameraExperience({ sample, onClose }: { sample: ArSample
       }
       const placement = personPlacement(foreground.width, foreground.height, output.width, output.height, needsMobileMaskCompatibility(navigator), cameraFraming.current);
       ctx.drawImage(foreground, placement.x, placement.y, placement.width, placement.height);
+      if (beachBush) drawBeachForeground(ctx, beachBush, output.width, output.height, (now - breezeStartedAt) / 1000);
       // Composite over the person so the same moving leaves are captured in photos and videos.
       if (leaves?.complete && leaves.naturalWidth) {
         const elapsed = (now - breezeStartedAt) / 1000;
@@ -217,7 +221,7 @@ export default function CameraExperience({ sample, onClose }: { sample: ArSample
       try {
         await Promise.all([background.decode(), embeddedLogo ? Promise.resolve() : logo.decode()]);
         // A missing decorative asset must not stop the camera experience.
-        await Promise.all([leaves, rightLeaves].map(sprite => sprite?.decode().catch(() => undefined)));
+        await Promise.all([leaves, rightLeaves, beachBush].map(sprite => sprite?.decode().catch(() => undefined)));
         if (!active) return;
         stopPersonRenderer = startPersonRenderer(feed!, foreground, facing === 'user', () => {
           if (!active) return;
