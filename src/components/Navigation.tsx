@@ -72,8 +72,10 @@ export default function Navigation() {
             <NavLink to="/ar-experience" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>Augmented Reality (AR) Experience</NavLink>
             <NavLink to="/buy-your-own" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>Collect yours now!</NavLink>
             <NavLink to="/about" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>About</NavLink>
-            <NavLink to="/my-filters" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>My filters</NavLink>
-            <NavLink to="/account" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>{user ? 'My account' : 'Sign in / Create free account'}</NavLink>
+            <div role="group" aria-label="My account" className="flex flex-col">
+              <NavLink to="/account" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>{user ? 'My account' : 'Sign in / Create free account'}</NavLink>
+              <NavLink to="/my-filters" className="ml-6 rounded-xl px-3 py-3 text-base text-mute hover:text-ink" onClick={closeMenu}>My filters</NavLink>
+            </div>
           </div>
         </div>
       )}
