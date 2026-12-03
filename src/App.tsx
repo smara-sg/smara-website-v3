@@ -49,6 +49,7 @@ const publicArSamples: ArSample[] = [
 const workingArSamples: ArSample[] = [
   { name: 'Moonlit Mandala', slug: 'moonlit-mandala', image: '/images/ar-mandala-2g.jpg', video: '/hiddenpage/media/moonlit-mandala.mp4', embeddedLogo: true },
   { name: 'Mountain Mandala', slug: 'mountain-mandala', image: '/images/ar-mandala-3b.jpg', video: '/hiddenpage/media/mountain-mandala.mp4', embeddedLogo: true },
+  { ...publicArSamples[0], slug: 'tropical-mandala-working', newRow: true },
 ];
 const collectionSamples = [
   { name: 'Moonlit Mandala', slug: 'moonlit-mandala', image: '/images/ar-mandala-2g.jpg' },
@@ -61,7 +62,7 @@ const arLogo = '/images/smara-ar-logo.png';
 const CameraExperience = lazy(() => import('./components/CameraExperience'));
 
 function ArFilterCard({ sample, onQr }: { sample: ArSample; onQr: (sample: ArSample) => void }) {
-  return <li className="mx-auto w-full max-w-[22rem] min-w-0">
+  return <li className={`mx-auto w-full max-w-[22rem] min-w-0 ${sample.newRow ? 'min-[480px]:col-span-2 min-[480px]:max-w-[calc(50%_-_0.75rem)]' : ''}`}>
     <div className="relative">
       <OptimizedImage src={sample.image} alt={sample.name} width={1080} height={1920} sizes="(min-width: 768px) 280px, (min-width: 400px) 352px, calc(100vw - 48px)" className="block h-auto w-full rounded-2xl sm:rounded-3xl" />
       <div className="absolute inset-0 grid place-items-center p-3">

@@ -15,7 +15,7 @@ const captureButtonClass = 'grid h-12 w-12 shrink-0 place-items-center rounded-f
 
 export default function CameraExperience({ sample, onClose }: { sample: ArSample; onClose: () => void }) {
   const { name, slug, image, video, embeddedLogo = false } = sample;
-  const guided = slug === 'tropical-mandala';
+  const guided = slug === 'tropical-mandala' || slug === 'tropical-mandala-working';
   const narration = useRef<ReturnType<typeof createNarrationTransport> | null>(null);
   const [voiceReady, setVoiceReady] = useState(!guided);
   const dialog = useRef<HTMLDialogElement>(null);
