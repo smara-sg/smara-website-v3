@@ -114,7 +114,7 @@ export default function CameraExperience({ sample, onClose }: { sample: ArSample
     if (leaves) leaves.src = '/images/lotus-foreground-leaves-left-v2.png';
     const rightLeaves = leaves ? new Image() : undefined;
     if (rightLeaves) rightLeaves.src = '/images/lotus-foreground-leaves-right-v2.png';
-    const beachBush = slug === 'tropical-mandala-working' ? new Image() : undefined;
+    const beachBush = slug === 'tropical-mandala' || slug === 'tropical-mandala-working' ? new Image() : undefined;
     if (beachBush) beachBush.src = '/images/beach-foreground-bush.png';
     const beachBrandSource = beachBush ? new Image() : undefined;
     if (beachBrandSource) beachBrandSource.src = '/images/smara-foreground-logo-source.png';
