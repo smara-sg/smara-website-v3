@@ -43,9 +43,6 @@ export default function CameraExperience({ sample, onClose }: { sample: ArSample
   const [permission, setPermission] = useState<'ask' | 'loading' | 'allowed'>('ask');
   const [ready, setReady] = useState(false);
   const [recording, setRecording] = useState(false);
-  const [framing, setFraming] = useState<'fit' | 'fill'>('fit');
-  const cameraFraming = useRef<'fit' | 'fill'>('fit');
-  useEffect(() => { cameraFraming.current = framing; }, [framing]);
   const [message, setMessage] = useState('');
   const [saved, setSaved] = useState<{ url: string; filename: string } | null>(null);
 
@@ -190,7 +187,7 @@ export default function CameraExperience({ sample, onClose }: { sample: ArSample
         ctx.drawImage(skyMist, cloudX, output.height * 0.055, cloudWidth, cloudHeight);
         ctx.restore();
       }
-      const placement = personPlacement(foreground.width, foreground.height, output.width, output.height, needsMobileMaskCompatibility(navigator), cameraFraming.current);
+      const placement = personPlacement(foreground.width, foreground.height, output.width, output.height, needsMobileMaskCompatibility(navigator));
       ctx.drawImage(foreground, placement.x, placement.y, placement.width, placement.height);
       if (beachBush) drawBeachForeground(ctx, beachBush, output.width, output.height, (now - breezeStartedAt) / 1000);
       // Composite over the person so the same moving leaves are captured in photos and videos.
@@ -522,17 +519,6 @@ export default function CameraExperience({ sample, onClose }: { sample: ArSample
         <button type="button" aria-label="Close experience" onClick={onClose} className={captureButtonClass + ' absolute right-2 top-2 z-10'}>
           <X size={20} aria-hidden="true" />
         </button>
-        {permission === 'allowed' && needsMobileMaskCompatibility(navigator) && (
-          <div role="group" aria-label="Camera framing" className="absolute left-1/2 top-2 z-10 flex -translate-x-1/2 rounded-full bg-black/65 p-1 text-sm">
-            {(['fit', 'fill'] as const).map(value => (
-              <button key={value} type="button" aria-pressed={framing === value} disabled={recording || switching}
-                onClick={() => setFraming(value)}
-                className={`min-h-11 whitespace-nowrap rounded-full px-3 disabled:opacity-50 ${framing === value ? 'bg-white text-black' : 'text-white'}`}>
-                {value === 'fit' ? 'Fit view' : 'Fill frame'}
-              </button>
-            ))}
-          </div>
-        )}
         {permission !== 'allowed' && (
           <div className="absolute inset-0 grid place-items-center bg-black/35 p-4 text-center">
             <div className="max-w-xs rounded-2xl bg-black/80 p-5 text-base leading-relaxed">

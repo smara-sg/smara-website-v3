@@ -10,9 +10,9 @@ export function cameraFrameGeometry(sourceWidth: number, sourceHeight: number, m
   };
 }
 
-/** Fit preserves the camera view; Fill explicitly fills the portrait with a center crop. */
-export function personPlacement(sourceWidth: number, sourceHeight: number, width: number, height: number, mobile: boolean, framing: 'fit' | 'fill' = 'fit') {
-  const scale = (mobile && framing === 'fill' ? Math.max : Math.min)(width / sourceWidth, height / sourceHeight);
+/** Mobile always fills the portrait; desktop keeps its existing placement. */
+export function personPlacement(sourceWidth: number, sourceHeight: number, width: number, height: number, mobile: boolean) {
+  const scale = (mobile ? Math.max : Math.min)(width / sourceWidth, height / sourceHeight);
   const drawWidth = sourceWidth * scale;
   const drawHeight = sourceHeight * scale;
   return { x: (width - drawWidth) / 2, y: height - drawHeight, width: drawWidth, height: drawHeight };
