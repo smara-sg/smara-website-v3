@@ -55,6 +55,7 @@ export function createWorkingFilterGate(owner, allowMember = memberAllowed) {
       if (destination) return new Response(null, { status: 302, headers: secureHeaders(new Headers({ Location: destination })) });
     }
     const protectedPath = path === '/hiddenpage' || path.startsWith('/hiddenpage/')
+      || path === '/gameproduction' || path.startsWith('/gameproduction/')
       || /^\/images\/ar-mandala-(2g|3b)\.mp4$/.test(path);
     if (!protectedPath) return context.next();
     const mediaSlug = path === '/images/ar-mandala-2g.mp4' ? 'moonlit-mandala' : path === '/images/ar-mandala-3b.mp4' ? 'mountain-mandala' : null;
@@ -67,7 +68,7 @@ export function createWorkingFilterGate(owner, allowMember = memberAllowed) {
       }));
       return new Response(request.method === 'HEAD' ? null : '<!doctype html><title>Owner access required</title><h1>Owner access required</h1>', { status: 401, headers });
     }
-    if (path === '/hiddenpage/access.json') {
+    if (path === '/hiddenpage/access.json' || path === '/gameproduction/access.json') {
       return new Response(request.method === 'HEAD' ? null : JSON.stringify({ authorized: true }), {
         headers: secureHeaders(new Headers({ 'Content-Type': 'application/json' })),
       });

@@ -50,6 +50,11 @@ node_bundler = "esbuild"
   status = 200
 
 [[redirects]]
+  from = "/gameproduction"
+  to = "/gameproduction/index.html"
+  status = 200
+
+[[redirects]]
   from = "/hiddenpage/camera"
   to = "/hiddenpage/camera/index.html"
   status = 200

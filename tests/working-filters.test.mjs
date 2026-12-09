@@ -23,6 +23,17 @@ test('private pages, camera, aliases and raw videos require authentication', asy
 test('incorrect and malformed credentials cannot access private routes', async () => {
   for (const value of ['Basic !!!', 'Bearer token', 'Basic ' + Buffer.from('smara:wrong').toString('base64'), 'Basic ' + Buffer.from('other:test-only-password').toString('base64')]) assert.equal((await run('/hiddenpage/', { authorization: value })).status, 401);
 });
+test('game production is owner-only across direct, index, encoded and access-check URLs', async () => {
+  for (const path of ['/gameproduction', '/gameproduction/', '/gameproduction/index.html', '/%67ameproduction/', '/gameproduction/access.json']) {
+    const denied = await run(path);
+    assert.equal(denied.status, 401, path);
+    const allowed = await run(path, { authorization });
+    assert.equal(allowed.status, 200, path);
+    assert.match(allowed.headers.get('X-Robots-Tag'), /noindex/);
+    assert.match(allowed.headers.get('Cache-Control'), /no-store/);
+    if (path.endsWith('access.json')) assert.deepEqual(await allowed.json(), { authorized: true });
+  }
+});
 test('authenticated owner can load page, access check and ranged media without public caching', async () => {
   const response = await run('/hiddenpage/', { authorization });
   assert.equal(response.status, 200);

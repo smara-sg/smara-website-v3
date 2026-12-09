@@ -84,17 +84,17 @@ function ServerRedirect({ to }: { to: string }) {
   return <p role="status">Opening your AR experience…</p>;
 }
 
-function useWorkingAccess(enabled: boolean) {
+function useWorkingAccess(enabled: boolean, accessPath = '/hiddenpage/access.json') {
   const [allowed, setAllowed] = useState(false);
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
-    void fetch('/hiddenpage/access.json', { credentials: 'same-origin', cache: 'no-store', signal: controller.signal })
+    void fetch(accessPath, { credentials: 'same-origin', cache: 'no-store', signal: controller.signal })
       .then(async response => response.ok && response.headers.get('content-type')?.includes('application/json') ? response.json() : null)
       .then(result => { if (!controller.signal.aborted) setAllowed(result?.authorized === true); })
       .catch(() => {});
     return () => controller.abort();
-  }, [enabled]);
+  }, [enabled, accessPath]);
   return !enabled || allowed;
 }
 
@@ -164,6 +164,18 @@ function StandaloneCameraPage({ working = false }: { working?: boolean }) {
   </main>;
 }
 
+function GameProductionPage() {
+  const allowed = useWorkingAccess(true, '/gameproduction/access.json');
+  return <main className="mx-auto min-h-[75vh] max-w-5xl px-6 py-20">
+    <p className="text-sm font-medium tracking-wide text-mute">Private test space</p>
+    <h1 className="display mt-3">Game production</h1>
+    {allowed ? <section aria-label="Browser game test area" className="mt-10 grid min-h-80 place-items-center rounded-3xl border border-line bg-mist p-8 text-center">
+      <div><h2 className="text-2xl font-medium text-ink">Your browser game starts here</h2>
+        <p className="mt-3 text-base leading-relaxed text-mute">This private space is ready for your game prototype.</p></div>
+    </section> : <p role="status" className="mt-10 text-mute">Owner access required. <a href="/gameproduction/" className="underline">Sign in</a></p>}
+  </main>;
+}
+
 function App() {
   const { pathname } = useLocation();
   const cameraPage = ['/ar-camera', '/hiddenpage/camera', '/my-filters/camera'].includes(pathname.replace(/\/$/, ''));
@@ -182,6 +194,7 @@ function App() {
         <Route path="/ar-camera" element={<StandaloneCameraPage />} />
         <Route path="/hiddenpage" element={<ArExperiencePage key="working" working />} />
         <Route path="/hiddenpage/camera" element={<StandaloneCameraPage key="working-camera" working />} />
+        <Route path="/gameproduction" element={<GameProductionPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/account" element={<AccountPage />} />
         <Route path="/my-filters" element={<MyFiltersPage />} />
