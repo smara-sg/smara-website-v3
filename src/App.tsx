@@ -166,13 +166,10 @@ function StandaloneCameraPage({ working = false }: { working?: boolean }) {
 
 function GameProductionPage() {
   const allowed = useWorkingAccess(true, '/gameproduction/access.json');
-  return <main className="mx-auto min-h-[75vh] max-w-5xl px-6 py-20">
+  return <main className="mx-auto max-w-5xl px-3 py-3">
     <p className="text-sm font-medium tracking-wide text-mute">Private test space</p>
-    <h1 className="display mt-3">Game production</h1>
-    {allowed ? <section aria-label="Browser game test area" className="mt-10 grid min-h-80 place-items-center rounded-3xl border border-line bg-mist p-8 text-center">
-      <div><h2 className="text-2xl font-medium text-ink">Your browser game starts here</h2>
-        <p className="mt-3 text-base leading-relaxed text-mute">This private space is ready for your game prototype.</p></div>
-    </section> : <p role="status" className="mt-10 text-mute">Owner access required. <a href="/gameproduction/" className="underline">Sign in</a></p>}
+    <h1 className="mt-1 text-lg font-medium text-ink">Game production</h1>
+    {allowed ? <iframe title="gameboy SG explorer" src="/gameproduction/explorer.html" sandbox="allow-scripts" className="mt-3 block h-[calc(100dvh-9rem)] min-h-[360px] w-full rounded-2xl border-0" /> : <p role="status" className="mt-10 text-mute">Owner access required. <a href="/gameproduction/" className="underline">Sign in</a></p>}
   </main>;
 }
 

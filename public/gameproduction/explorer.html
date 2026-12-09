@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>gameboy SG explorer</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{background:#373d48;display:flex;align-items:center;justify-content:center;font-family:monospace;color:#232b36;touch-action:none;user-select:none}.shell{width:min(98vw,510px);height:min(98dvh,850px);padding:clamp(8px,2vw,18px);background:#cecdd0;border:3px solid #96949d;border-radius:22px 22px 65px 22px;box-shadow:inset 4px 4px #eeeced,inset -6px -6px #aaa7b2,0 8px 0 #222734;display:flex;flex-direction:column;gap:8px}.brand{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:bold;color:#343757;min-height:26px}.brand span{font-style:italic;letter-spacing:1px}button{font:inherit;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}#mute{border:1px solid #777480;background:#e9e6e3;border-radius:6px;padding:5px 8px;font-size:11px;min-height:30px;color:#272c40}.screen-frame{flex:1;min-height:0;background:#575866;padding:12px 10px 18px;border-radius:12px 12px 35px 12px;border:2px solid #454657;display:flex;justify-content:center;align-items:center;position:relative;overflow:hidden}.screen-frame:after{content:'DOT MATRIX • SINGAPORE EDITION';position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:8px;letter-spacing:1px;color:#ded9c8}.led{position:absolute;left:4px;top:42%;height:4px;width:4px;background:#e64e4f;border-radius:50%;box-shadow:0 0 5px #f35d61}canvas{display:block;width:100%;height:100%;max-height:100%;object-fit:contain;background:#e8efbc;image-rendering:pixelated;image-rendering:crisp-edges;outline:0}.controls{height:clamp(142px,26dvh,205px);flex-shrink:0;position:relative}.dpad{position:absolute;left:2%;top:3%;width:clamp(132px,30vw,156px);height:clamp(132px,30vw,156px);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);filter:drop-shadow(3px 4px #8b8993)}.dpad button,.dpad i{border:0;background:#292c34;box-shadow:inset 2px 2px #484b54;color:#bfc1c2;font-size:20px;display:grid;place-items:center}.dpad [data-key=u]{grid-area:1/2;border-radius:7px 7px 0 0}.dpad [data-key=l]{grid-area:2/1;border-radius:7px 0 0 7px}.dpad i{grid-area:2/2;font-style:normal;color:#515660}.dpad [data-key=r]{grid-area:2/3;border-radius:0 7px 7px 0}.dpad [data-key=d]{grid-area:3/2;border-radius:0 0 7px 7px}.actions{position:absolute;right:1%;top:14%;display:flex;gap:12px;transform:rotate(-14deg)}.action-wrap{text-align:center;color:#343757;font-size:13px;font-weight:bold}.action{display:block;width:clamp(48px,12vw,65px);height:clamp(48px,12vw,65px);border-radius:50%;border:3px solid #7f273f;background:#b63d58;box-shadow:inset 3px 3px #db6373,3px 5px #98929c;color:#fff;font-weight:bold;font-size:20px}.actions .action-wrap:first-child{margin-top:22px}.pressed{filter:brightness(1.3);transform:translateY(2px)!important}.pills{position:absolute;bottom:5%;left:35%;display:flex;gap:9px}.pill-wrap{text-align:center;font-size:8px;font-weight:bold;color:#3d415d;letter-spacing:1px}.pill{display:block;border:2px solid #71717f;background:#92929d;box-shadow:1px 3px #aaa8b0;border-radius:14px;width:47px;height:20px;margin-bottom:5px;transform:rotate(-14deg)}.hint{text-align:center;font-size:9px;color:#55536a;padding-bottom:2px;flex-shrink:0}button:focus-visible{outline:3px solid #525b9e;outline-offset:3px}@media(max-height:550px){.shell{gap:4px;padding:7px}.brand{min-height:20px;font-size:10px}.controls{height:142px}.dpad{width:132px;height:132px}.action{width:48px;height:48px}.screen-frame{padding:5px 8px 14px}.hint{display:none}.pills{left:36%;bottom:0}.brand #mute{min-height:24px;padding:2px 6px}}
+</style>
+</head>
+<body>
+<div class="shell" aria-label="Game Boy style Singapore cooking adventure">
+ <div class="brand"><span>gameboy SG explorer</span><button id="mute" aria-label="Toggle sound">SOUND ON</button></div>
+ <div class="screen-frame"><i class="led"></i><canvas id="game" width="384" height="336" tabindex="0" aria-label="Punggol cooking adventure. Use arrows or WASD, Z for A, X for B, Enter for Start, C for Select."></canvas><button id="again" hidden style="position:absolute;bottom:22px;left:50%;transform:translateX(-50%);padding:10px 20px;border:2px solid #253449;border-radius:6px;background:#fff8df;color:#bc4e56;font-weight:bold">PLAY AGAIN</button></div>
+ <div class="controls" aria-label="Game controls">
+  <div class="dpad"><button data-key="u" aria-label="Up">▲</button><button data-key="l" aria-label="Left">◀</button><i>●</i><button data-key="r" aria-label="Right">▶</button><button data-key="d" aria-label="Down">▼</button></div>
+  <div class="actions"><div class="action-wrap"><button class="action" data-key="b" aria-label="B cancel">B</button></div><div class="action-wrap"><button class="action" data-key="a" aria-label="A confirm">A</button></div></div>
+  <div class="pills"><div class="pill-wrap"><button class="pill" data-key="select" aria-label="Select recipe book"></button>SELECT</div><div class="pill-wrap"><button class="pill" data-key="start" aria-label="Start or pause"></button>START</div></div>
+ </div><div class="hint">ARROWS / WASD · A: Z/J · B: X/K · START: ENTER/P · SELECT: C/SHIFT</div>
+</div>
+<script>
+(()=>{'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
+const C={ink:'#253449',dark:'#41425a',paper:'#edf0c0',white:'#fff8df',grass:'#91b87a',grass2:'#79a773',path:'#d9c28e',water:'#578eaf',wave:'#8dc5cc',leaf:'#397b64',trunk:'#67584a',red:'#bc4e56',gold:'#e6bd67',purple:'#8a6d96',orange:'#d78960'};
+const W=96,H=84,T=16,VIEWY=52,VIEWH=250;
+const AREAS=[
+ {name:'Waterway Point Hawker Centre',short:'WATERWAY POINT',x:0,y:2,look:0,landmark:'Waterway Point, Punggol MRT & LRT. Your hawker journey begins here!',food:['rice','chicken','ginger','egg','flour','oil','bread','kaya','peanut','chilli','egg','rice'],tip:'A good cook explores first. Two recipes, then challenge Satay Uncle!'},
+ {name:'Punggol Waterway Park',short:'WATERWAY PARK',x:0,y:1,look:1,landmark:'Punggol Waterway Park: bridges, HDB homes and a colourful playground.',food:['noodles','coconut','prawns','chilli','chilli','chilli','fish','garlic','rice','egg','noodles','coconut'],tip:'Fresh beats Spicy. Spicy beats Rich. Keep a few dishes ready, lah!'},
+ {name:'Punggol Promenade / Lorong Halus',short:'PROMENADE & WETLAND',x:1,y:1,look:2,landmark:'Lorong Halus Wetland. Look behind the trees for fishing ingredients.',food:['fish','fish','fish','vinegar','pork','noodles','prawns','tamarind','chilli','garlic','radish','egg'],tip:'The fishing chef wants to know you respect the wetland. Help Uncle Lim.'},
+ {name:'Punggol Point Park & Jetty',short:'PUNGGOL POINT',x:2,y:1,look:3,landmark:'Punggol Point Jetty. The northern bridge leads to Coney Island.',food:['crab','chilli','egg','peanut','flour','oil','prawns','fish','coconut','bread','kaya','rice'],tip:'Presentation softens incoming damage. Speed improves your Taste Test.'},
+ {name:'Coney Island',short:'CONEY ISLAND',x:2,y:0,look:4,landmark:'Coney Island bridge. Rare oysters hide in the quiet coastal woodland.',food:['oyster','flour','egg','tamarind','prawns','fish','chilli','garlic','peanut','crab','oyster','radish'],tip:'The Island Wok Sage is tough. Perfect Cook and type advantage together, can!'},
+ {name:'Punggol Settlement',short:'PUNGGOL SETTLEMENT',x:1,y:0,look:5,landmark:'Punggol Settlement: seafood restaurants, glowing lamps and a night market.',food:['crab','oyster','prawns','chicken','coconut','fish','egg','chilli','flour','noodles','pork','vinegar'],tip:'This hawker centre is your new checkpoint. Next stop: One Punggol!'},
+ {name:'One Punggol / Town Hub',short:'ONE PUNGGOL',x:0,y:0,look:6,landmark:'One Punggol Town Hub. Grand Cook-Off: six badges and eight recipes required.',food:['oyster','crab','prawns','tamarind','pork','vinegar','chilli','egg','radish','garlic','coconut','noodles'],tip:'The Grand Hawker Master favours Rich dishes. A Spicy dish can be your star.'}
+];
+const DISHES=[
+ ['Hainanese Chicken Rice',['rice','chicken','ginger'],'Savoury',25,4,20,18],
+ ['Laksa',['noodles','coconut','prawns'],'Rich',33,26,12,22],
+ ['Char Kway Teow',['noodles','egg','garlic'],'Savoury',30,18,22,16],
+ ['Hokkien Mee',['noodles','prawns','garlic'],'Fresh',29,8,20,22],
+ ['Satay',['chicken','peanut','chilli'],'Spicy',32,24,16,24],
+ ['Chilli Crab',['crab','chilli','egg'],'Spicy',40,34,9,30],
+ ['Nasi Lemak',['rice','coconut','fish'],'Rich',31,15,17,28],
+ ['Roti Prata',['flour','egg','oil'],'Rich',27,3,30,18],
+ ['Kaya Toast',['bread','kaya','egg'],'Sweet',25,1,33,23],
+ ['Bak Chor Mee',['noodles','pork','vinegar'],'Savoury',35,15,22,23],
+ ['Chai Tow Kway',['radish','egg','garlic'],'Savoury',30,12,26,20],
+ ['Oyster Omelette',['oyster','egg','flour'],'Fresh',37,9,19,27],
+ ['Mee Siam',['noodles','tamarind','chilli'],'Fresh',32,28,24,24]
+].map((d,id)=>({id,name:d[0],ingredients:d[1],type:d[2],taste:d[3],heat:d[4],speed:d[5],presentation:d[6]}));
+const RIVALS=[
+ ['Satay Uncle',4,120,18,2,50,'Good satay needs patience, young chef!'],
+ ['Laksa Auntie',1,165,22,4,70,'My laksa is lemak and fierce, hor!'],
+ ['Mangrove Fishing Chef',3,195,25,5,85,'Fresh catch. Fresh challenge!'],
+ ['Prata Master',7,225,28,6,105,'Can your wok keep up with my flip?'],
+ ['Island Wok Sage',5,260,31,7,125,'Quiet heart, very hot wok. Ready?'],
+ ['Settlement Seafood Chef',11,290,33,8,150,'Tonight, the whole market is watching!'],
+ ['Grand Hawker Master',6,340,36,8,220,'Show Punggol the story on your plate.']
+].map((r,id)=>({id,name:r[0],dish:r[1],hp:r[2],attack:r[3],need:r[4],points:r[5],line:r[6]}));
+const ranks=['Home Cook','Hawker Apprentice','Hawker Hero','Punggol Food Master'];
+const advantage={Spicy:'Rich',Rich:'Fresh',Fresh:'Spicy',Savoury:'Sweet',Sweet:'Savoury'};
+const positions=[[4,8],[11,6],[26,8],[7,23],[25,24],[20,5],[11,23],[21,23],[5,18],[27,18],[12,4],[21,21]];
+let map=[],pickups=[],npcs=[],signs=[],G,screen='title',stack=[],best=0,held={},last=0,moveClock=0,menuClock=0,bookIndex=0,bookBag=false,pauseIndex=0,battle=null,dialogue=null,dialogQueue=[],banner=0,toast='',toastTime=0;
+let race=null;
+let audio=null,muted=false,noteAt=0,noteStep=0;
+const keyMap={ArrowUp:'u',w:'u',ArrowDown:'d',s:'d',ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',z:'a',j:'a',x:'b',k:'b',Enter:'start',p:'start',Shift:'select',c:'select',m:'mute'};
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
+function text(s,x,y,size=12,c=C.ink,align='left'){ctx.fillStyle=c;ctx.font='bold '+size+'px monospace';ctx.textAlign=align;ctx.textBaseline='top';ctx.fillText(String(s),Math.round(x),Math.round(y));ctx.textAlign='left';}
+function box(x,y,w,h){rect(x,y,w,h,C.ink);rect(x+3,y+3,w-6,h-6,C.paper);rect(x+5,y+5,w-10,h-10,C.ink);rect(x+7,y+7,w-14,h-14,C.white);}
+function wrap(s,max=43){let out=[],line='';String(s).split(/\s+/).forEach(w=>{if((line+' '+w).trim().length>max&&line){out.push(line);line=w;}else line=(line+' '+w).trim();});if(line)out.push(line);return out;}
+function lines(s,x,y,max=43,size=12,color=C.ink){const a=wrap(s,max);a.forEach((v,i)=>text(v,x,y+i*(size+4),size,color));return a.length*(size+4);}
+function tone(f,d=.09,kind='square',vol=.025,delay=0){if(!audio||muted)return;try{let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+delay;o.type=kind;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+d+.02);}catch{}}
+function unlockSound(){try{if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(A)audio=new A();}if(audio?.state==='suspended')audio.resume().catch(()=>{});}catch{}}
+function sfx(kind){const notes={step:[130],pick:[523,784],talk:[330],recipe:[523,659,784,1047],win:[392,523,659,784,1047],lose:[330,247,165],hit:[147,98],perfect:[784,1047]};(notes[kind]||[330]).forEach((f,i)=>tone(f,kind==='step'?.025:.12,'square',kind==='step'?.008:.025,i*.09));}
+function mute(){muted=!muted;document.getElementById('mute').textContent=muted?'SOUND OFF':'SOUND ON';document.getElementById('mute').setAttribute('aria-pressed',String(muted));}
+function music(){if(!audio||muted||screen==='title'||['pause','book','help','end'].includes(screen))return;const melody=[523,659,784,659,587,698,880,698,659,784,988,784,587,698,784,392];if(audio.currentTime>noteAt){tone(melody[noteStep%16],.16,'triangle',.018);if(noteStep%2===0)tone([131,147,165,147][Math.floor(noteStep/4)%4],.23,'square',.009);noteAt=audio.currentTime+.25;noteStep++;}}
+function areaAt(x,y){return AREAS.findIndex(a=>Math.floor(x/32)===a.x&&Math.floor(y/28)===a.y);}
+function localPos(a,x,y){return {x:AREAS[a].x*32+x,y:AREAS[a].y*28+y};}
+function rank(){return G.points>=360&&G.learned.length>=8?3:G.points>=180&&G.learned.length>=6?2:G.points>=60&&G.learned.length>=3?1:0;}
+function totalBag(){return Object.values(G.bag).reduce((a,b)=>a+b,0);}
+function timeString(seconds){return Math.floor(seconds/60).toString().padStart(2,'0')+':'+Math.floor(seconds%60).toString().padStart(2,'0');}
+function makeWorld(){
+ map=Array.from({length:H},()=>Array(W).fill('water'));pickups=[];npcs=[];signs=[];
+ AREAS.forEach((a,id)=>{
+  for(let y=0;y<28;y++)for(let x=0;x<32;x++){
+   let t='grass',road=(x>=15&&x<=17)||(y>=13&&y<=15)||(y===18&&x>=9&&x<=27);
+   if((x===0||x===31||y===0||y===27)&&!road)t='tree';
+   else if(!road&&((x*19+y*31+id*7)%23===0))t='tree';
+   if(road)t='path';
+   if(y===9||y===10)t=x>=15&&x<=17?'bridge':'water';
+   if((x>=3&&x<=9&&y>=3&&y<=7)||(x>=23&&x<=28&&y>=3&&y<=6))t='house';
+   if(x===19&&y===12)t='lamp';
+   map[a.y*28+y][a.x*32+x]=t;
+  }
+  positions.forEach((p,i)=>{const q=localPos(id,p[0],p[1]);map[q.y][q.x]='grass';pickups.push({...q,item:a.food[i%a.food.length],count:1,at:0,area:id,hidden:i===0||i===10});});
+  const chef=localPos(id,25,18),spot=localPos(id,25,19);map[spot.y][spot.x]='challenge';map[chef.y][chef.x]='path';
+  npcs.push({...chef,kind:'chef',area:id,name:RIVALS[id].name});
+  for(const [x,y,kind] of [[10,18,'friend'],[21,6,'gift'],[16,22,'quest']]){const q=localPos(id,x,y);map[q.y][q.x]='path';npcs.push({...q,kind,area:id,name:kind==='gift'?'Park-goer':kind==='quest'?(id===1?'Auntie Mei':id===2?'Uncle Lim':'Hawker Guide'):'Friendly Auntie'});}
+  const racer=localPos(id,13,20);map[racer.y][racer.x]='path';npcs.push({...racer,kind:'racer',area:id,name:'Mini 4WD Neighbour'});
+  const q=localPos(id,17,12);map[q.y][q.x]='path';signs.push({...q,area:id});
+ });
+ const t=localPos(0,15,20);map[t.y][t.x]='path';npcs.push({...t,kind:'tutorial',area:0,name:'Auntie May'});
+}
+function reset(){
+ makeWorld();const p=localPos(0,16,20);G={p:{...p,ox:p.x,oy:p.y,face:'l',walk:1},area:0,progress:0,checkpoint:0,points:0,hearts:3,bag:{},learned:[],selected:0,beaten:Array(7).fill(false),quests:{},gifts:{},racing:{kit:0,track:0,wins:Array(7).fill(false),times:Array(7).fill(null)},time:0,finds:Array(7).fill(0),won:false};
+ battle=null;race=null;stack=[];dialogue=null;dialogQueue=[];held={};moveClock=0;menuClock=0;bookIndex=0;bookBag=false;banner=4;toast='';screen='world';
+ talk(['Welcome to Punggol, hawker-in-training! I am Auntie May.','Walk with the D-pad. A talks, reads signs and confirms. START pauses. SELECT opens your Fooddex.','I packed rice, chicken and ginger for your first dish. Collect sparkles and learn another recipe before you challenge Satay Uncle! Optional mini 4WD races are in START.'],()=>give({rice:1,chicken:1,ginger:1}));
+}
+function talk(messages,after){let pages=[];messages.forEach(m=>{const a=wrap(m,43);for(let i=0;i<a.length;i+=3)pages.push(a.slice(i,i+3));});const d={pages,index:0,after};if(dialogue){dialogQueue.push(d);return;}dialogue=d;screen='dialogue';held={};sfx('talk');}
+function advanceDialog(){if(!dialogue)return;if(++dialogue.index<dialogue.pages.length){sfx('talk');return;}const fn=dialogue.after;dialogue=null;screen='world';if(fn)fn();if(!dialogue&&dialogQueue.length){dialogue=dialogQueue.shift();screen='dialogue';}}
+function give(items){for(const [k,n]of Object.entries(items))G.bag[k]=(G.bag[k]||0)+n;const fresh=DISHES.filter(d=>!G.learned.includes(d.id)&&d.ingredients.every(k=>(G.bag[k]||0)>0));if(fresh.length){fresh.forEach(d=>G.learned.push(d.id));if(G.learned.length===fresh.length)G.selected=fresh[0].id;sfx('recipe');talk(fresh.map(d=>'New Recipe Learned! '+d.name+' — '+d.type+'. Check its stats with SELECT.'));}}
+function notify(s){toast=s;toastTime=3;}
+function solid(x,y){if(x<0||y<0||x>=W||y>=H)return true;return ['tree','water','house','lamp'].includes(map[y][x])||npcs.some(n=>n.x===x&&n.y===y)||signs.some(s=>s.x===x&&s.y===y);}
+function walk(dir){const delta={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]}[dir],p=G.p;p.face=dir;const x=p.x+delta[0],y=p.y+delta[1],a=areaAt(x,y);if(a<0||solid(x,y))return;
+ if(a>G.progress){held={};moveClock=.4;talk(['This route opens after you earn the '+RIVALS[G.progress].name+' cooking badge. Explore your current area first, lah!']);return;}
+ p.ox=p.x;p.oy=p.y;p.x=x;p.y=y;p.walk=0;moveClock=.17;sfx('step');
+ if(a!==G.area){G.area=a;banner=4;if(a===5)G.checkpoint=5;}
+ const item=pickups.find(k=>k.x===x&&k.y===y&&k.at<=G.time);if(item){item.at=G.time+55;G.finds[a]++;sfx('pick');notify('Shiok! Found '+item.item+'!');give({[item.item]:item.count});}
+ if(screen==='world'&&map[y][x]==='challenge'&&!G.beaten[a])challenge(a);
+}
+function interact(){const p=G.p,d={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]}[p.face],x=p.x+d[0],y=p.y+d[1],npc=npcs.find(n=>n.x===x&&n.y===y),sign=signs.find(n=>n.x===x&&n.y===y);
+ if(sign){talk([AREAS[sign.area].landmark,'Sparkles regrow after about a minute. Read your Fooddex ingredients, and revisit earlier areas whenever you like.']);return;}
+ if(!npc){notify('Face a person or a sign, then press A.');return;}
+ const a=npc.area;
+ if(npc.kind==='chef'){challenge(a);return;}
+ if(npc.kind==='racer'){G.racing.track=a;push('garage');return;}
+ if(npc.kind==='tutorial'){if(!G.learned.length)give({rice:1,chicken:1,ginger:1});else talk(['You have '+G.learned.length+' recipes already! '+AREAS[a].tip,'Secret Ingredients: three per battle. Taste Test heals and guards. A Perfect Cook can turn the tide!']);return;}
+ if(npc.kind==='gift'){const key='gift'+a;if(!G.gifts[key]){G.gifts[key]=true;const item=AREAS[a].food.find(k=>!G.bag[k])||AREAS[a].food[0];talk(['Wah, a young chef! Take this '+item+'. Good food brings neighbours together.'],()=>give({[item]:1}));}else talk(['Collect different ingredients, not just lots of one thing. '+AREAS[a].tip]);return;}
+ if(npc.kind==='quest'&&(a===1||a===2)){
+  const item=a===1?'chilli':'fish';if(G.quests[a]){talk(['Thanks again! '+RIVALS[a].name+' is ready for your challenge.']);return;}
+  if((G.bag[item]||0)<3){talk([a===1?'Auntie Mei: Bring me 3 chillies for the community lunch, can?':'Uncle Lim: Bring me 3 fish for our wetland cooking lesson.','You carry '+(G.bag[item]||0)+'/3 '+item+'. Look for sparkles around this area.']);return;}
+  G.bag[item]-=3;G.quests[a]=true;G.points+=35;talk(['Quest complete! You shared 3 '+item+'. +35 Foodie Points!','Here is a special ingredient for your collection.'],()=>give(a===1?{radish:1,garlic:1}:{crab:1,chilli:1}));sfx('win');return;
+ }
+ talk([AREAS[a].tip,'Current goal: learn '+RIVALS[a].need+' recipes and earn the local chef badge. Look behind the buildings too!']);
+}
+function challenge(a){
+ if(G.beaten[a]){talk([RIVALS[a].name+': Your badge is well earned. Keep cooking with heart!']);return;}
+ if(a>0&&!G.beaten[a-1]){talk(['Earn the previous cooking badge first. No queue-jumping, hor!']);return;}
+ if((a===1||a===2)&&!G.quests[a]){talk(['Help '+(a===1?'Auntie Mei with 3 chillies':'Uncle Lim with 3 fish')+' before our cook-off. The community comes first!']);return;}
+ if(G.learned.length<RIVALS[a].need){talk(['Before this cook-off, learn at least '+RIVALS[a].need+' recipes. You know '+G.learned.length+'.','SELECT opens your Fooddex. Find each dish\'s three ingredients; recipes unlock automatically.']);return;}
+ talk([RIVALS[a].name+': '+RIVALS[a].line,'Cook-off! Select a dish, watch the timing meter, and press A in green for a Perfect Cook.'],()=>beginBattle(a));
+}
+function beginBattle(a){const enemy=RIVALS[a],max=110+rank()*25+G.learned.length*3;battle={area:a,enemy,hp:max,max,foe:enemy.hp,secret:3,menu:0,phase:'choice',message:'Choose your move.',wait:0,meter:0,meterTime:0,turn:1};screen='battle';held={};sfx('talk');}
+function chosen(){return DISHES[G.selected];}
+function typeBonus(){return advantage[chosen().type]===DISHES[battle.enemy.dish].type?1.35:1;}
+function enemyTurn(guard=false){const b=battle,d=chosen();let damage=Math.max(5,Math.round((b.enemy.attack+Math.random()*6-3-d.presentation*.15)*(guard?.42:1)));if(Math.random()<.08){damage=0;b.message+=' Rival adjusts the wok!';}else b.message+=' Rival serves: -'+damage+' quality.';b.hp=Math.max(0,b.hp-damage);b.phase='result';b.wait=1.65;b.turn++;sfx('hit');}
+function attack(power,secret=false){const b=battle,d=chosen(),base=d.taste*.6+d.heat*.13+d.speed*.06+rank()*2;const damage=Math.round(base*power*typeBonus()*(.95+Math.random()*.1));b.foe=Math.max(0,b.foe-damage);b.message=(secret?'Secret Ingredient! ':power>1.2?'Perfect Cook! ':power<.8?'A little burnt! ':'Nicely cooked! ')+damage+' damage'+(typeBonus()>1?' — type advantage!':'!');sfx(power>1.2?'perfect':'hit');if(b.foe===0){b.phase='victory';b.wait=1.5;}else{b.phase='served';b.wait=1.15;}}
+function battleAction(){const b=battle;if(b.phase==='meter'){const p=b.meter;attack(p>=.42&&p<=.58?1.65:p>=.24&&p<=.76?1:.55);return;}if(b.phase!=='choice')return;
+ if(b.menu===0){b.phase='meter';b.meterTime=0;b.meter=0;b.message='Press A when the marker reaches GREEN!';}
+ if(b.menu===1){if(!b.secret){b.message='No Secret Ingredients left. Cook or Taste Test!';sfx('lose');return;}b.secret--;attack(1.75,true);}
+ if(b.menu===2){const heal=Math.round(18+chosen().speed*.3),old=b.hp;b.hp=Math.min(b.max,b.hp+heal);b.message='Taste Test: +'+(b.hp-old)+' quality. Guard up!';enemyTurn(true);}
+ if(b.menu===3){bookIndex=G.selected;bookBag=false;push('book');}
+ if(b.menu===4)runBattle();
+}
+function runBattle(){const b=battle;if(b.area===6){b.message='The Grand Cook-Off cannot be abandoned!';sfx('talk');return;}if(Math.random()<.7){screen='world';const p=localPos(G.area,16,20);Object.assign(G.p,p,{ox:p.x,oy:p.y,walk:1});battle=null;notify('You stepped away to regroup.');}else{b.message='Rival blocks the exit!';enemyTurn();}}
+function victory(){const b=battle,a=b.area;G.beaten[a]=true;G.progress=Math.max(G.progress,Math.min(6,a+1));G.points+=b.enemy.points;best=Math.max(best,G.points);screen='world';battle=null;sfx('win');
+ if(a===6){G.won=true;screen='end';held={};return;}
+ const rewards=a===0?{noodles:1}:a===1?{prawns:1}:a===2?{crab:1}:a===3?{oyster:1}:a===4?{tamarind:1}:{chilli:2};
+ talk(['You earned the '+b.enemy.name+' badge! +'+b.enemy.points+' Foodie Points!','Rank: '+ranks[rank()]+'. Route unlocked: '+AREAS[a+1].name+'.','Tip: Follow the main paths. Locked routes open in order. Check your map with START > How to Play.'],()=>give(rewards));
+}
+function defeat(){G.hearts--;best=Math.max(best,G.points);battle=null;sfx('lose');if(G.hearts<=0){G.won=false;screen='end';held={};return;}const p=localPos(G.checkpoint,16,20);Object.assign(G.p,p,{ox:p.x,oy:p.y,walk:1});G.area=G.checkpoint;screen='world';banner=4;talk(['Your dish lost its quality. One Chef Heart lost!','You return to the hawker centre with '+G.hearts+' hearts. Your recipes and badges are safe. Try a type advantage next time.']);}
+function push(next){stack.push(screen);screen=next;held={};}
+function pop(){screen=stack.pop()||'world';held={};}
+function press(k){
+ if(k==='mute'){mute();return;}unlockSound();if(screen==='title'){if(k==='start'||k==='a')reset();return;}
+ if(screen==='end'){if(k==='a'||k==='start')reset();if(k==='b')screen='title';return;}
+ if(k==='start'){if(screen==='pause')pop();else if(screen==='book'||screen==='help')pop();else{pauseIndex=0;push('pause');}return;}
+ if(screen==='garage'||screen==='race'||screen==='raceResult'){racePress(k);return;}
+ if(k==='select'){if(screen==='book'){bookBag=!bookBag;return;}if(screen==='world'||screen==='battle'){bookIndex=G.selected;bookBag=false;push('book');}return;}
+ if(screen==='dialogue'){if(k==='a'||k==='b')advanceDialog();return;}
+ if(screen==='world'){if(k==='a')interact();return;}
+ if(screen==='battle'){if(k==='b'){if(battle.phase==='choice')runBattle();return;}if(k==='a'){battleAction();return;}if(battle.phase==='choice'&&['u','d','l','r'].includes(k)){battle.menu=(battle.menu+(k==='u'||k==='l'?-1:1)+5)%5;sfx('talk');}return;}
+ if(screen==='pause'){if(k==='b'){pop();return;}if(k==='u'||k==='d')pauseIndex=(pauseIndex+(k==='u'?-1:1)+6)%6;if(k==='a'){if(pauseIndex===0)pop();if(pauseIndex===1){bookIndex=G.selected;bookBag=false;push('book');}if(pauseIndex===2)push('help');if(pauseIndex===3)mute();if(pauseIndex===4){G.racing.track=G.area;if(stack.some(s=>['race','raceResult','garage'].includes(s))){stack=['world','pause'];screen='garage';held={};}else push('garage');}if(pauseIndex===5){screen='confirm';}}return;}
+ if(screen==='confirm'){if(k==='b')screen='pause';if(k==='a')reset();return;}
+ if(screen==='help'){if(k==='a'||k==='b')pop();return;}
+ if(screen==='book'){if(k==='b'){pop();return;}if(k==='u'||k==='d')bookIndex=(bookIndex+(k==='u'?-1:1)+DISHES.length)%DISHES.length;if(k==='l'||k==='r'){bookBag=!bookBag;return;}if(k==='a'&&!bookBag){if(G.learned.includes(bookIndex)){G.selected=bookIndex;sfx('pick');pop();if(screen==='battle')battle.message='Serving '+chosen().name+'.';else notify('Selected: '+chosen().name);}else sfx('talk');}}
+}
+function down(k){if(held[k])return;held[k]=true;press(k);menuClock=.22;}
+function up(k){delete held[k];}
+document.querySelectorAll('[data-key]').forEach(button=>{const k=button.dataset.key;button.addEventListener('touchstart',e=>{e.preventDefault();button.classList.add('pressed');down(k);},{passive:false});const release=e=>{e.preventDefault();up(k);button.classList.remove('pressed');};button.addEventListener('touchend',release,{passive:false});button.addEventListener('touchcancel',release,{passive:false});button.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;e.preventDefault();button.setPointerCapture(e.pointerId);button.classList.add('pressed');down(k);});for(const event of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(event,e=>{if(e.pointerType&&e.pointerType!=='mouse')return;up(k);button.classList.remove('pressed');});});
+document.getElementById('mute').addEventListener('click',()=>{unlockSound();mute();});
+document.getElementById('again').addEventListener('click',()=>{unlockSound();reset();});
+window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=keyMap[e.key]||keyMap[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat)down(k);}});window.addEventListener('keyup',e=>{const k=keyMap[e.key]||keyMap[e.key.toLowerCase()];if(k){e.preventDefault();up(k);}});
+window.addEventListener('blur',()=>{held={};document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'));if(['world','battle','dialogue','race'].includes(screen)){pauseIndex=0;push('pause');}});document.addEventListener('visibilitychange',()=>{if(document.hidden){held={};if(['world','battle','dialogue','race'].includes(screen)){pauseIndex=0;push('pause');}}});document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+
+// Optional neighbourhood mini 4WD: automatic steering, two-button driving.
+const KITS=[{name:'Street tyres',speed:89,grip:20,drain:22,need:0},{name:'Balanced rollers',speed:96,grip:15,drain:21,need:1},{name:'Sprint motor',speed:104,grip:6,drain:28,need:3}];
+const TRACKS=['Waterway void-deck circuit','Waterway Park riverside run','Lorong Halus chicane','Punggol Point jetty sprint','Coney woodland loop','Settlement night circuit','One Punggol neighbourhood cup'];
+function raceWins(){return G.racing.wins.filter(Boolean).length;}
+function raceTrack(id){
+ const base=[[64,81],[297,81],[329,112],[329,207],[297,238],[64,238],[34,207],[34,112]];
+ if(id===1||id===4){base[0]=[80,81];base[1]=[280,81];base[4]=[280,238];base[5]=[80,238];}
+ if(id===2||id===5)base.splice(1,0,[145,81],[173,119],[205,81]);
+ if(id===3||id===6)base.splice(5,0,[228,238],[198,195],[164,238]);
+ let total=0;const seg=base.map((a,i)=>{const b=base[(i+1)%base.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]),start=total;total+=len;return{a,b,len,start};});return{seg,total};
+}
+function onTrack(track,dist){const d=((dist%track.total)+track.total)%track.total,s=track.seg.find(s=>d<s.start+s.len)||track.seg[0],t=(d-s.start)/s.len;return{x:s.a[0]+(s.b[0]-s.a[0])*t,y:s.a[1]+(s.b[1]-s.a[1])*t,angle:Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0]),corner:s.len*(1-t)<37||s.len*t<12};}
+function startRace(){race={track:raceTrack(G.racing.track),area:G.racing.track,time:0,countdown:3.1,p:0,foe:0,speed:0,battery:100,heat:0,stress:0,spin:0,bumps:0,finish:false,won:false,record:false,message:'Ready, neighbour?',reward:0};screen='race';held={};sfx('talk');}
+function racePress(k){
+ if(screen==='garage'){
+  if(k==='b'){pop();return;}if(k==='l'||k==='r')G.racing.kit=(G.racing.kit+(k==='l'?-1:1)+KITS.length)%KITS.length;
+  if(k==='u'||k==='d')G.racing.track=(G.racing.track+(k==='u'?-1:1)+G.progress+1)%(G.progress+1);
+  if(k==='a'){if(raceWins()<KITS[G.racing.kit].need){sfx('talk');return;}startRace();}return;
+ }
+ if(screen==='raceResult'){if(k==='a')startRace();if(k==='b'){screen='garage';held={};}return;}
+ // During the race A and B are held inputs. START safely pauses the race.
+}
+function finishRace(won){const r=race;r.won=won;r.finish=true;screen='raceResult';held={};
+ if(won){const old=G.racing.times[r.area];r.record=old===null||r.time<old;if(r.record)G.racing.times[r.area]=r.time;
+  if(!G.racing.wins[r.area]){G.racing.wins[r.area]=true;r.reward=15+r.area*3;G.points+=r.reward;}best=Math.max(best,G.points);sfx('win');
+ }else sfx('lose');
+}
+function updateRace(dt){const r=race;if(!r)return;if(r.countdown>0){const prev=Math.ceil(r.countdown);r.countdown=Math.max(0,r.countdown-dt);if(Math.ceil(r.countdown)!==prev)tone(r.countdown===0?880:440,.1);return;}
+ const kit=KITS[G.racing.kit],corner=onTrack(r.track,r.p).corner,brake=!!held.b,boost=!!held.a&&!brake&&r.battery>2&&r.heat<98&&r.spin<=0;
+ r.time+=dt;r.spin=Math.max(0,r.spin-dt);r.battery=Math.max(0,Math.min(100,r.battery+(boost?-kit.drain:15)*dt));r.heat=Math.max(0,Math.min(100,r.heat+(boost?29:-32)*dt));
+ const target=r.spin>0?28:brake?62:kit.speed+(raceWins()>=3?3:0)+(boost?48:0);r.speed+=(target-r.speed)*Math.min(1,dt*5);
+ const cap=94+kit.grip;if(corner&&r.speed>cap&&r.spin<=0){r.stress+=dt;if(r.stress>.22){r.spin=1.1;r.stress=0;r.bumps++;r.message='Too fast in a corner! Hold B to brake.';sfx('hit');}}else r.stress=Math.max(0,r.stress-dt*2);
+ r.p+=r.speed*dt;r.foe+=(106+r.area+Math.sin(r.time*1.7+r.area)*3)*(onTrack(r.track,r.foe).corner?.66:1)*dt;
+ if(r.p>=r.track.total*3){finishRace(true);return;}if(r.foe>=r.track.total*3)finishRace(false);
+}
+function carSprite(x,y,angle,color,scale=1){ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(angle);ctx.scale(scale,scale);rect(-11,-9,22,18,C.ink);rect(-7,-7,14,14,color);rect(-3,-6,7,12,C.white);rect(1,-4,4,8,color);rect(-9,-11,6,4,C.ink);rect(5,-11,6,4,C.ink);rect(-9,7,6,4,C.ink);rect(5,7,6,4,C.ink);rect(9,-6,4,12,C.gold);ctx.restore();}
+function garageDraw(){rect(0,0,384,336,C.paper);box(4,4,376,328);text('PUNGGOL MINI 4WD CLUB',192,16,17,C.ink,'center');text('Optional hobby • No Chef Hearts at risk',192,43,10,C.leaf,'center');
+ text('UP / DOWN: PICK A LOCAL TRACK',192,66,11,C.ink,'center');text(TRACKS[G.racing.track],192,85,12,C.red,'center');text('Track '+(G.racing.track+1)+'/'+(G.progress+1)+' • '+raceWins()+'/7 neighbourhood wins',192,104,10,C.ink,'center');
+ const kit=KITS[G.racing.kit],locked=raceWins()<kit.need;carSprite(66,159,0,locked?C.dark:C.water,2);text('LEFT / RIGHT: TUNE YOUR CAR',133,131,10,C.ink);text(kit.name,133,151,15,locked?C.red:C.leaf);text(locked?'Unlock: win '+kit.need+' different tracks':'Ready to race • all parts earned in play',133,176,9,C.ink);text('Speed '+kit.speed+'  Corner grip +'+kit.grip,133,191,10,C.ink);
+ text('AUTO STEERING. JUST TWO BUTTONS:',192,217,12,C.ink,'center');text('Hold A: boost on the straight.',24,239,12);text('Hold B: brake when CORNER lights up.',24,257,12);text('Recharge by releasing A. Three laps to win.',24,277,10);text(locked?'LEFT/RIGHT choose an unlocked kit':'A race   B back   START pause',192,307,12,locked?C.red:C.leaf,'center');
+}
+function raceDraw(){const r=race;rect(0,0,384,336,r.area===5?'#666d80':C.grass);rect(0,0,384,55,C.ink);text('MINI 4WD • '+AREAS[r.area].short,192,7,12,C.white,'center');text('LAP '+Math.min(3,Math.floor(r.p/r.track.total)+1)+'/3  '+r.time.toFixed(1)+'s',12,30,12,C.gold);text(r.p>=r.foe?'1st / 2':'2nd / 2',372,30,12,C.white,'right');
+ // Layered, code-drawn track with yellow approaches to bends.
+ const path=r.track.seg;for(const [width,color] of [[29,C.ink],[24,'#e1d9bd'],[17,'#747985'],[2,C.white]]){ctx.beginPath();ctx.moveTo(path[0].a[0],path[0].a[1]);path.forEach(s=>ctx.lineTo(s.b[0],s.b[1]));ctx.closePath();ctx.lineJoin='round';ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();}
+ path.forEach(s=>{const t=Math.max(0,1-32/s.len),x=s.a[0]+(s.b[0]-s.a[0])*t,y=s.a[1]+(s.b[1]-s.a[1])*t;rect(x-3,y-3,6,6,C.gold);});for(let i=0;i<4;i++)rect(67+i%2*6,66+Math.floor(i/2)*10,6,10,i%2?C.ink:C.white);
+ text('NEIGHBOURHOOD',192,143,13,C.ink,'center');text('RACE DAY',192,163,20,C.ink,'center');const p=onTrack(r.track,r.p),f=onTrack(r.track,r.foe);carSprite(f.x+Math.sin(f.angle)*5,f.y-Math.cos(f.angle)*5,f.angle,C.red,.7);carSprite(p.x-Math.sin(p.angle)*5,p.y+Math.cos(p.angle)*5,p.angle,r.spin>0&&Math.floor(r.time*12)%2?C.gold:C.water,.8);
+ text('YOU: BLUE   RIVAL: RED',192,259,10,C.ink,'center');rect(0,278,384,58,C.ink);text('BATTERY',10,285,9,C.white);rect(67,285,90,8,C.dark);rect(67,285,r.battery*.9,8,C.leaf);text('MOTOR',194,285,9,C.white);rect(236,285,90,8,C.dark);rect(236,285,r.heat*.9,8,r.heat>75?C.red:C.gold);
+ text(r.spin>0?'WOBBLE! Release A and recover.':p.corner?'CORNER! Hold B to stay steady.':'STRAIGHT! Hold A to boost.',192,302,12,p.corner?C.gold:C.white,'center');text('A boost   B brake   START pause',192,321,10,C.white,'center');
+ if(r.countdown>0){box(100,111,184,105);text(r.countdown>.6?Math.ceil(r.countdown):'GO!',192,127,40,C.red,'center');text('A boost / B brake',192,186,11,C.ink,'center');}
+ if(screen==='raceResult'){box(10,68,364,206);text(r.won?'SHIOK! YOU WON!':'SO CLOSE! TRY AGAIN',192,84,20,r.won?C.leaf:C.red,'center');text(TRACKS[r.area],192,113,11,C.ink,'center');text('3 laps • '+r.time.toFixed(1)+'s • '+r.bumps+' wobbles',192,136,12,C.ink,'center');text(r.won?(r.record?'NEW PERSONAL BEST!':'Another good run, neighbour!'):'Brake at yellow corners; boost on straights.',192,161,11,C.ink,'center');text(r.reward?'First win! +'+r.reward+' Foodie Points':r.won?'Race again to beat your best time!':'No hearts lost. Keep practising!',192,183,11,C.ink,'center');text(raceWins()>=3?'Sprint motor unlocked!':raceWins()>=1?'Balanced rollers unlocked!':'Win a track to earn new car parts.',192,207,11,C.leaf,'center');text('A quick retry   B garage',192,245,13,C.red,'center');}
+}
+
+function heart(x,y,full){const c=full?C.red:'#a5ac98';[[1,0,2,1],[4,0,2,1],[0,1,7,2],[1,3,5,1],[2,4,3,1],[3,5,1,1]].forEach(r=>rect(x+r[0]*2,y+r[1]*2,r[2]*2,r[3]*2,c));}
+function chef(x,y,style=0,scale=1,face='d',walk=0){ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(scale,scale);rect(4,1,8,2,C.ink);rect(3,3,10,6,'#e6b88d');rect(3,3,10,1,C.ink);rect(3,9,10,6,style===0?C.white:[C.red,C.gold,C.purple,C.leaf][style%4]);rect(4,11,8,3,C.white);rect(2,10,2,4,'#e6b88d');rect(12,10,2,4,'#e6b88d');rect(4,15,3,2,C.ink);rect(9,15,3,2,C.ink);if(walk){rect(4,16,3,walk%2?2:1,C.ink);rect(9,16,3,walk%2?1:2,C.ink);}rect(face==='l'?4:face==='r'?10:5,5,2,1,C.ink);if(face==='d')rect(9,5,2,1,C.ink);if(style===0){rect(3,-2,10,4,C.white);rect(5,-4,6,3,C.white);}else{rect(3,0,10,3,C.dark);}ctx.restore();}
+function food(id,x,y,s=1){const d=DISHES[id];ctx.save();ctx.translate(x,y);ctx.scale(s,s);rect(1,9,22,9,C.ink);rect(0,8,24,7,C.white);rect(3,10,18,6,id%3===0?C.gold:'#e0a473');rect(5,8,14,4,id%2?C.orange:'#f5e9b7');if(id===4){for(let n=0;n<3;n++){rect(5+n*6,4,2,12,C.trunk);rect(3+n*6,5,5,6,C.orange);}}else if(id===5){rect(6,5,12,7,C.red);rect(2,5,4,3,C.red);rect(19,5,4,3,C.red);rect(8,3,2,3,C.ink);rect(15,3,2,3,C.ink);}else if(id===8){rect(4,3,16,10,C.trunk);rect(6,4,12,8,C.gold);rect(6,10,12,2,C.leaf);}else if(id===7){rect(4,5,17,10,C.gold);rect(6,7,12,2,C.trunk);}else{for(let i=0;i<4;i++){rect(5+i*4,8+(i%2)*3,3,3,d.type==='Fresh'?C.leaf:d.type==='Spicy'?C.red:C.orange);}rect(8,3,10,5,id===0?'#dfbd8e':C.white);}
+ ctx.restore();}
+function tile(t,x,y,wx,wy,a){
+ const night=a===5;rect(x,y,T,T,t==='water'?C.water:t==='path'||t==='challenge'?C.path:t==='bridge'?C.trunk:night?'#6b827a':a===4?'#80a27b':C.grass);
+ if(t==='grass'){rect(x+((wx*7)%13),y+((wy*5)%13),2,2,C.grass2);}
+ if(t==='water'){const q=Math.floor(G.time*2)%4;rect(x+(wx+q)%6,y+4,7,1,C.wave);rect(x+3,y+11,8,1,C.wave);}
+ if(t==='tree'){rect(x+6,y+9,4,7,C.trunk);rect(x+2,y+2,12,10,C.ink);rect(x+3,y,10,11,C.leaf);rect(x+5,y+2,6,3,C.grass2);}
+ if(t==='house'){rect(x,y,16,16,a===5?C.purple:'#a7a5ad');rect(x,y,16,3,C.dark);rect(x+3,y+6,4,5,night?C.gold:C.wave);rect(x+10,y+6,4,5,night?C.gold:C.wave);rect(x,y+14,16,2,C.ink);}
+ if(t==='bridge'){for(let i=0;i<4;i++)rect(x+i*4,y,1,16,C.path);rect(x,y,16,2,C.dark);rect(x,y+14,16,2,C.dark);}
+ if(t==='lamp'){rect(x+7,y+4,2,12,C.ink);rect(x+4,y,8,5,C.gold);rect(x+5,y+1,6,3,C.white);}
+ if(t==='challenge'){rect(x+2,y+2,12,12,C.red);rect(x+5,y+4,6,2,C.white);rect(x+7,y+7,2,5,C.white);}
+}
+function world(){
+ rect(0,0,384,336,C.paper);const p=G.p,blend=Math.min(1,p.walk),px=p.ox+(p.x-p.ox)*blend,py=p.oy+(p.y-p.oy)*blend,camx=px*T-184,camy=py*T-118;
+ ctx.save();ctx.beginPath();ctx.rect(0,VIEWY,384,VIEWH);ctx.clip();
+ for(let y=Math.max(0,Math.floor(camy/T));y<Math.min(H,Math.ceil((camy+VIEWH)/T)+1);y++)for(let x=Math.max(0,Math.floor(camx/T));x<Math.min(W,Math.ceil((camx+384)/T)+1);x++)tile(map[y][x],x*T-camx,VIEWY+y*T-camy,x,y,areaAt(x,y));
+ for(const item of pickups){if(item.area>G.progress||item.at>G.time)continue;const x=item.x*T-camx+8,y=VIEWY+item.y*T-camy+8;if(x<-10||x>394||y<VIEWY-10||y>305)continue;const k=Math.sin(G.time*5+item.x)>.2?1:0;rect(x-1,y-5,3,11,k?C.white:C.gold);rect(x-5,y-1,11,3,k?C.gold:C.white);}
+ signs.forEach(s=>{const x=s.x*T-camx,y=VIEWY+s.y*T-camy;rect(x+6,y+8,3,8,C.trunk);rect(x+1,y+1,14,9,C.ink);rect(x+3,y+3,10,5,C.gold);});
+ npcs.filter(n=>n.area<=G.progress).forEach(n=>{const x=n.x*T-camx,y=VIEWY+n.y*T-camy-2;if(n.kind==='racer'){carSprite(x+8,y+9,0,C.water,.65);text('4WD',x+8,y-8,8,C.ink,'center');}else chef(x,y,n.kind==='chef'?n.area+1:2,1);});
+ // Playground rails, jetty piles and MRT initials are code-drawn landmarks.
+ AREAS.forEach((a,i)=>{const q=localPos(i,8,21),x=q.x*T-camx,y=VIEWY+q.y*T-camy;if(i===1){rect(x,y,32,2,C.red);rect(x,y,2,20,C.ink);rect(x+30,y,2,20,C.ink);rect(x+14,y+2,2,15,C.trunk);rect(x+10,y+16,10,3,C.gold);}if(i===0)text('MRT/LRT',a.x*512+48-camx,VIEWY+(a.y*28+4)*16-camy,10,C.white);if(i===3){rect(x,y,50,6,C.trunk);for(let j=0;j<4;j++)rect(x+j*16,y+6,3,16,C.ink);}});
+ chef(px*T-camx,VIEWY+py*T-camy-2,0,1,p.face,p.walk<1?Math.floor(G.time*12):0);ctx.restore();
+ rect(0,0,384,51,C.ink);text('FP '+G.points+'   RECIPES '+G.learned.length+'/'+DISHES.length,8,5,12,C.white);for(let i=0;i<3;i++)heart(327+i*18,6,i<G.hearts);text(ranks[rank()],8,23,11,C.gold);text(timeString(G.time),376,24,12,C.white,'right');text(AREAS[G.area].short,8,39,10,C.paper);
+ rect(0,303,384,33,C.ink);text('BAG '+totalBag()+'  •  '+chosen().name.slice(0,32),8,307,10,C.white);text('A talk  SELECT recipes  START menu/4WD',8,322,10,C.gold);
+ if(banner>0){box(12,58,360,44);text(AREAS[G.area].short,192,70,13,C.ink,'center');}
+ if(toastTime>0&&screen==='world'){box(8,254,368,43);lines(toast,18,265,48,11);}
+}
+function dialogDraw(){world();box(5,243,374,88);if(dialogue){dialogue.pages[dialogue.index].forEach((s,i)=>text(s,17,256+i*18,12));text('A / B  ▼',365,312,10,C.red,'right');}}
+function bar(label,value,max,x,y,w,color){text(label+' '+Math.ceil(value)+'/'+max,x,y,11);rect(x,y+15,w,10,C.ink);rect(x+2,y+17,w-4,6,'#b8bd9f');rect(x+2,y+17,Math.max(0,(w-4)*value/max),6,color);}
+function battleDraw(){const b=battle;if(!b)return;rect(0,0,384,336,C.paper);text('PUNGGOL COOK-OFF  /  ROUND '+b.turn,192,6,12,C.ink,'center');text(b.enemy.name,12,28,12,C.red);bar('Dish Quality',b.foe,b.enemy.hp,12,47,200,C.red);chef(300,47,b.area+1,3,'l');food(b.enemy.dish,240,85,2);text(DISHES[b.enemy.dish].type,330,112,11,C.ink,'center');
+ chef(36,151,0,3,'r');food(G.selected,101,174,2);bar('Your Quality',b.hp,b.max,170,151,200,C.leaf);text(chosen().name.slice(0,27),370,183,11,C.ink,'right');text(chosen().type+'   Secret '+b.secret+'/3',370,199,11,C.ink,'right');
+ if(b.phase==='meter'){box(7,221,370,110);text('PERFECT COOK! PRESS A IN GREEN',192,234,12,C.ink,'center');const x=24,y=263,w=336;rect(x,y,w,24,C.red);rect(x+w*.24,y,w*.52,24,C.gold);rect(x+w*.42,y,w*.16,24,C.leaf);rect(x+w*b.meter-2,y-5,4,34,C.ink);text('RED: WEAK   YELLOW: OK   GREEN: BONUS',192,304,10,C.ink,'center');}
+ else if(b.phase==='choice'){box(7,220,370,111);const opts=['COOK','SECRET INGREDIENT','TASTE TEST','CHOOSE DISH','RUN'];opts.forEach((s,i)=>{const y=232+i*17;text((b.menu===i?'> ':'  ')+s,18,y,12,b.menu===i?C.red:C.ink);});text('A select',361,301,10,C.ink,'right');text('B run',361,316,10,C.ink,'right');if(b.message!=='Choose your move.')text(b.message.slice(0,45),12,211,9,C.ink);}
+ else{box(7,231,370,100);lines(b.message,19,245,43,12);}
+}
+function bookDraw(){rect(0,0,384,336,C.paper);box(4,4,376,328);text(bookBag?'INGREDIENT BAG':'FOODDEX / RECIPE BOOK',192,16,16,C.ink,'center');text('RECIPES '+G.learned.length+'/'+DISHES.length+'   SELECT: '+(bookBag?'RECIPES':'BAG'),192,40,11,C.red,'center');
+ if(bookBag){const keys=Object.keys(G.bag).filter(k=>G.bag[k]>0).sort();keys.forEach((k,i)=>{const col=i>=12?1:0,row=i%12;text(k.padEnd(10,' ')+' x'+G.bag[k],20+col*180,65+row*18,12);});text('B back     LEFT/RIGHT change tab',192,307,10,C.ink,'center');return;}
+ const d=DISHES[bookIndex],known=G.learned.includes(d.id),start=Math.max(0,Math.min(DISHES.length-5,bookIndex-2));for(let i=start;i<Math.min(start+5,DISHES.length);i++){text((i===bookIndex?'> ':'  ')+(G.learned.includes(i)?'* ':'? ')+DISHES[i].name.slice(0,33),16,63+(i-start)*18,11,i===bookIndex?C.red:C.ink);}
+ rect(14,158,356,2,C.ink);food(d.id,20,177,2);text(d.name,83,171,12);text((known?'LEARNED':'NOT YET LEARNED')+' / '+d.type,83,190,10,known?C.leaf:C.red);text('Taste '+d.taste+'  Heat '+d.heat,83,209,11);text('Speed '+d.speed+'  Present '+d.presentation,83,226,11);d.ingredients.forEach((v,i)=>text(v+': '+(G.bag[v]||0),20+i*118,253,11,(G.bag[v]||0)>0?C.leaf:C.red));text('UP/DOWN browse  A equip  B back',192,285,11,C.ink,'center');text('LEFT/RIGHT or SELECT: ingredient bag',192,307,10,C.ink,'center');
+}
+function pauseDraw(){rect(0,0,384,336,C.ink);box(35,23,314,287);text('KITCHEN BREAK',192,40,18,C.ink,'center');const opts=['Resume','Recipe Book','How to Play',muted?'Sound: OFF':'Sound: ON','Mini 4WD Races','Restart'];opts.forEach((s,i)=>text((pauseIndex===i?'> ':'  ')+s,67,78+i*30,16,pauseIndex===i?C.red:C.ink));text('A choose • B or START resume',192,276,10,C.ink,'center');}
+function helpDraw(){rect(0,0,384,336,C.paper);box(3,3,378,330);text('HAWKER FIELD GUIDE',192,15,16,C.ink,'center');const guide=['Walk: arrows / WASD / D-pad.','A: Z/J. B: X/K. START: Enter/P.','SELECT: C/Shift. M toggles sound.','Collect 3 ingredients per recipe.','Help Mei: 3 chillies. Lim: 3 fish.','COOK: A again in green = bonus.','SECRET: 3 uses per cook-off.','TASTE TEST: heal and guard.','Spicy > Rich > Fresh > Spicy.','Savoury and Sweet counter each other.','Choose dishes in SELECT / Fooddex.'];guide.forEach((s,i)=>text(s,14,43+i*16,11));text('ROUTE: START > PARK > WETLAND >',14,225,11,C.red);text('POINT > CONEY > SETTLEMENT > HUB',14,241,11,C.red);text('Earn 6 badges + 8 recipes for the final.',14,264,10);text('START > Mini 4WD: optional, no hearts lost.',14,280,10);text('A boost / B brake. LEFT/RIGHT tune in garage.',14,295,10);text('A / B to return',192,308,11,C.ink,'center');}
+function titleDraw(){rect(0,0,384,336,C.paper);for(let i=0;i<9;i++){rect(i*47,112-(i%3)*8,35,53+(i%3)*8,i%2?C.purple:C.dark);for(let y=0;y<4;y++)for(let x=0;x<3;x++)rect(i*47+5+x*9,121-(i%3)*8+y*10,4,5,C.gold);}rect(0,166,384,25,C.water);for(let i=0;i<15;i++)rect(i*27,177,15,2,C.wave);text('GAMEBOY',192,17,29,C.ink,'center');text('SG EXPLORER',192,49,27,C.ink,'center');text('PUNGGOL HAWKER ADVENTURE',192,82,12,C.red,'center');chef(170,122,0,3);food(0,70,192,2);food(5,165,192,2);food(8,260,192,2);if(Math.floor(performance.now()/600)%2===0)text('PRESS START',192,239,21,C.red,'center');text('Cook • Explore Punggol • Race mini 4WD',192,270,11,C.ink,'center');text('Arrows/WASD • Z/J A • X/K B',192,288,11,C.ink,'center');text('Best this session: '+best+' Foodie Points',192,310,11,C.ink,'center');}
+function endDraw(){rect(0,0,384,336,C.ink);box(10,10,364,316);text(G.won?'PUNGGOL FOOD MASTER!':'KITCHEN CLOSED',192,33,G.won?20:24,G.won?C.leaf:C.red,'center');food(G.selected,160,75,3);chef(104,91,0,3);text(G.won?'You won the Grand Cook-Off!':'Your three Chef Hearts are gone.',192,152,12,C.ink,'center');text('Foodie Points: '+G.points,192,183,16,C.ink,'center');text('Recipes: '+G.learned.length+'/'+DISHES.length,192,208,14,C.ink,'center');text('Time: '+timeString(G.time),192,232,14,C.ink,'center');text('A / START: PLAY AGAIN',192,272,15,C.red,'center');text('B: title • best '+best+' FP',192,304,11,C.ink,'center');}
+function draw(){if(screen==='garage')return garageDraw();if(screen==='race'||screen==='raceResult')return raceDraw();if(screen==='title')return titleDraw();if(screen==='world')return world();if(screen==='dialogue')return dialogDraw();if(screen==='battle')return battleDraw();if(screen==='book')return bookDraw();if(screen==='pause')return pauseDraw();if(screen==='help')return helpDraw();if(screen==='end')return endDraw();if(screen==='confirm'){pauseDraw();box(12,103,360,122);text('RESTART YOUR ADVENTURE?',192,122,15,C.red,'center');text('All current progress will be lost.',192,154,11,C.ink,'center');text('A restart  /  B keep playing',192,190,12,C.ink,'center');}}
+function update(dt){
+ if(!G||screen==='title'||screen==='end')return;best=Math.max(best,G.points);const active=['world','dialogue','battle','race'].includes(screen);if(active){G.time+=dt;banner=Math.max(0,banner-dt);toastTime=Math.max(0,toastTime-dt);G.p.walk=Math.min(1,G.p.walk+dt/.17);}
+ if(screen==='race')updateRace(dt);
+ moveClock-=dt;menuClock-=dt;
+ if(screen==='world'&&moveClock<=0){const dir=['u','d','l','r'].find(k=>held[k]);if(dir)walk(dir);}
+ else if(['book','pause'].includes(screen)&&menuClock<=0){const dir=['u','d'].find(k=>held[k]);if(dir){press(dir);menuClock=.17;}}
+ if(screen==='battle'&&battle){const b=battle;if(b.phase==='meter'){b.meterTime+=dt;b.meter=(Math.sin(b.meterTime*(2.8+b.area*.18)-Math.PI/2)+1)/2;if(b.meterTime>5)attack(.55);}else if(b.phase!=='choice'){b.wait-=dt;if(b.wait<=0){if(b.phase==='victory')victory();else if(b.phase==='served')enemyTurn();else if(b.hp<=0)defeat();else{b.phase='choice';b.message='Choose your move.';}}}}
+ music();
+}
+function frame(now){const dt=Math.min(.07,(now-(last||now))/1000);last=now;update(dt);draw();document.getElementById('again').hidden=screen!=='end';requestAnimationFrame(frame);}requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

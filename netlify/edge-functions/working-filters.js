@@ -74,7 +74,9 @@ export function createWorkingFilterGate(owner, allowMember = memberAllowed) {
       });
     }
     const response = await context.next();
-    return new Response(response.body, { status: response.status, statusText: response.statusText, headers: secureHeaders(new Headers(response.headers)) });
+    const headers = secureHeaders(new Headers(response.headers));
+    if (path === '/gameproduction/explorer.html') headers.set('Content-Security-Policy', "frame-ancestors 'self'");
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   };
 }
 export default createWorkingFilterGate(owner);
