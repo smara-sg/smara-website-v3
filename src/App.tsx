@@ -169,7 +169,18 @@ function GameProductionPage() {
   return <main className="mx-auto max-w-5xl px-3 py-3">
     <p className="text-sm font-medium tracking-wide text-mute">Private test space</p>
     <h1 className="mt-1 text-lg font-medium text-ink">Game production</h1>
-    {allowed ? <iframe title="gameboy SG explorer" src="/gameproduction/explorer.html" sandbox="allow-scripts" className="mt-3 block h-[calc(100dvh-9rem)] min-h-[360px] w-full rounded-2xl border-0" /> : <p role="status" className="mt-10 text-mute">Owner access required. <a href="/gameproduction/" className="underline">Sign in</a></p>}
+    {allowed ? <div className="space-y-12 pb-10">
+      <section aria-labelledby="explorer-heading">
+        <h2 id="explorer-heading" className="mt-5 text-xl font-semibold text-ink">Gameboy SG Explorer</h2>
+        <p className="mt-1 text-base text-mute">Explore Punggol, cook local favourites, and race mini 4WD cars.</p>
+        <iframe title="gameboy SG explorer" src="/gameproduction/explorer.html" sandbox="allow-scripts" className="mt-3 block h-[calc(100dvh-9rem)] min-h-[360px] w-full rounded-2xl border-0" />
+      </section>
+      <section id="punggol-hop" aria-labelledby="hop-heading">
+        <h2 id="hop-heading" className="text-xl font-semibold text-ink">Kaya’s Punggol Hop</h2>
+        <p className="mt-1 text-base text-mute">A Singapore platform adventure. Hop through 12 little neighbourhoods and bring your breakfast buddies home.</p>
+        <iframe title="Kaya’s Punggol Hop" src="/gameproduction/punggol-hop.html" sandbox="allow-scripts" loading="lazy" className="mt-3 block h-[min(85dvh,780px)] min-h-[440px] w-full rounded-2xl border-0" />
+      </section>
+    </div> : <p role="status" className="mt-10 text-mute">Owner access required. <a href="/gameproduction/" className="underline">Sign in</a></p>}
   </main>;
 }
 
