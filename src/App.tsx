@@ -176,7 +176,10 @@ function GameProductionPage() {
         <iframe title="gameboy SG explorer" src="/gameproduction/explorer.html" sandbox="allow-scripts" className="mt-3 block h-[calc(100dvh-9rem)] min-h-[360px] w-full rounded-2xl border-0" />
       </section>
       <section id="punggol-hop" aria-labelledby="hop-heading">
-        <h2 id="hop-heading" className="text-xl font-semibold text-ink">Kaya’s Punggol Hop</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="hop-heading" className="text-xl font-semibold text-ink">Kaya’s Punggol Hop</h2>
+          <a href="/gameproduction/punggol-hop.html" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-black/15 px-4 py-2 text-sm font-medium text-ink hover:bg-black/5">Open game in its own tab</a>
+        </div>
         <p className="mt-1 text-base text-mute">A Singapore platform adventure. Hop through 12 little neighbourhoods and bring your breakfast buddies home.</p>
         <iframe title="Kaya’s Punggol Hop" src="/gameproduction/punggol-hop.html" sandbox="allow-scripts" loading="lazy" className="mt-3 block h-[min(85dvh,780px)] min-h-[440px] w-full rounded-2xl border-0" />
       </section>
