@@ -97,3 +97,10 @@ test('helicopter screen position only advances right, independently of backtrack
 test('touch move and jump work together, lifting the jump finger keeps moving, and cancellation releases movement',()=>{
  const g=fixture();g.resetRun();tick(g,.3);g.controls.right.emit('pointerdown',1);g.controls.jump.emit('pointerdown',2);tick(g,.05);g.controls.jump.emit('pointerup',2);tick(g,.25);assert.ok(g.p.x>90);assert.ok(g.p.vx>190);assert.ok(g.p.y<214,'a quick tap still clears an ordinary ledge');g.controls.right.emit('pointercancel',1);tick(g,.35);assert.ok(Math.abs(g.p.vx)<2);
 });
+
+test('falling into a canal loses one heart at the visible waterline and returns to safe ground',()=>{
+ const g=fixture();g.resetRun();tick(g,1.5);const gap=g.level.gaps[0];
+ Object.assign(g.p,{x:gap.x+gap.w/2-14,y:296,vx:0,vy:150,ground:false,invuln:0});
+ g.step(1/120);assert.equal(g.hearts,2);assert.ok(g.respawnIn>0);assert.ok(g.p.y<320,'splash before disappearing below the screen');
+ tick(g,.4);assert.equal(g.hearts,2);assert.ok(g.p.x<gap.x);assert.ok(g.p.y<304);
+});
