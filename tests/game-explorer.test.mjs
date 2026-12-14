@@ -8,10 +8,11 @@ function fixture() {
   const node = { addEventListener() {}, setAttribute() {}, classList: { add() {}, remove() {} }, getContext: () => context };
   const controls=['u','d','l','r','a','b','start','select'].map(key=>{const handlers={};return {dataset:{key},classList:{add(){},remove(){}},setPointerCapture(){},addEventListener(type,fn){handlers[type]=fn;},emit(type,pointerId){handlers[type]?.({pointerId,preventDefault(){}});}};});
   const math = Object.create(Math); math.random = () => .5;
-  const sandbox = { Math: math, document: { getElementById: () => node, querySelectorAll: selector => selector==='[data-key]'?controls:[], addEventListener() {} }, window: { addEventListener() {} }, performance: { now: () => 0 }, requestAnimationFrame() {} };
+  const events={document:{},window:{}};
+  const sandbox = { Math: math, document: { getElementById: () => node, querySelectorAll: selector => selector==='[data-key]'?controls:[], addEventListener(type,fn) {events.document[type]=fn;} }, window: { addEventListener(type,fn) {events.window[type]=fn;} }, performance: { now: () => 0 }, requestAnimationFrame() {} };
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/\}\)\(\);\s*$/, `globalThis.game={reset,press,down,up,update,give,interact,challenge,beginBattle,enemyTurn,solid,AREAS,DISHES,get g(){return G},get mode(){return screen},get battle(){return battle},get items(){return pickups},get people(){return npcs},get signs(){return signs},get best(){return best},get muted(){return muted},get race(){return race},onTrack,finishRace};})();`);
   vm.runInNewContext(script, sandbox);
-  sandbox.game.controls=Object.fromEntries(controls.map(b=>[b.dataset.key,b]));return sandbox.game;
+  sandbox.game.events=events;sandbox.game.controls=Object.fromEntries(controls.map(b=>[b.dataset.key,b]));return sandbox.game;
 }
 function drain(g) { for (let i = 0; i < 200 && g.mode === 'dialogue'; i++) g.press('a'); assert.notEqual(g.mode, 'dialogue'); }
 test('standalone game has no external resources, network or persistence', () => {
@@ -96,4 +97,10 @@ test('screen touch controls hold movement independently, accept confirmation, an
  g.controls.r.emit('pointercancel',1);const stopped=g.g.p.x;g.update(.4);assert.equal(g.g.p.x,stopped);
  g.controls.start.emit('pointerdown',3);g.controls.start.emit('lostpointercapture',3);assert.equal(g.mode,'pause');
  g.controls.start.emit('pointerdown',4);g.controls.start.emit('pointerup',4);assert.equal(g.mode,'world');
+});
+
+test('title starts from every game button, an unmapped key or a tap, without skipping tutorial text',()=>{
+ for(const key of ['u','d','l','r','a','b','start','select','mute']){const g=fixture();g.press(key);assert.equal(g.mode,'dialogue',key);assert.equal(g.g.hearts,3);}
+ const keyboard=fixture();keyboard.events.window.keydown({key:'q',repeat:false,preventDefault(){}});assert.equal(keyboard.mode,'dialogue');
+ const tapped=fixture();let prevented=false,stopped=false;tapped.events.document.pointerdown({preventDefault(){prevented=true;},stopPropagation(){stopped=true;}});assert.equal(tapped.mode,'dialogue');assert.ok(prevented&&stopped,'opening tap must not also activate an underlying control');
 });
