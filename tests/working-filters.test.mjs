@@ -13,7 +13,7 @@ test('public pages, beach camera and collection posters stay public', async () =
   for (const path of ['/ar-experience/', '/ar-camera/?filter=tropical-mandala', '/images/ar-mandala-2g.jpg']) assert.equal((await run(path)).status, 200);
 });
 test('private pages, camera, aliases and raw videos require authentication', async () => {
-  for (const path of ['/hiddenpage/', '/hiddenpage/index.html', '/hiddenpage/camera/?filter=moonlit-mandala', '/hiddenpage/access.json', '/hiddenpage/media/moonlit-mandala.mp4', '/images/ar-mandala-2g.mp4', '/images/ar-mandala-3b.mp4', '/%68iddenpage/camera/index.html']) {
+  for (const path of ['/hiddenpage/', '/hiddenpage/index.html', '/hiddenpage/camera/?filter=moonlit-mandala', '/hiddenpage/access.json', '/hiddenpage/media/moonlit-mandala.mp4', '/hiddenpage/media/rainforest-mandala.mp4', '/hiddenpage/media/beach-doorway.mp4', '/hiddenpage/camera/?filter=rainforest-mandala', '/hiddenpage/camera/?filter=beach-doorway', '/images/ar-mandala-2g.mp4', '/images/ar-mandala-3b.mp4', '/%68iddenpage/camera/index.html']) {
     const response = await run(path);
     assert.equal(response.status, 401, path);
     assert.match(response.headers.get('WWW-Authenticate'), /^Basic /);
@@ -49,7 +49,7 @@ test('authenticated owner can load page, access check and ranged media without p
 });
 test('old private links redirect to password-protected camera, retired links to gallery', async () => {
   for (const route of ['/ar-camera/', '/ar-experience/', '/ar-camera/index.html']) {
-    for (const slug of ['moonlit-mandala', 'mountain-mandala']) {
+    for (const slug of ['moonlit-mandala', 'mountain-mandala', 'rainforest-mandala', 'beach-doorway']) {
       const response = await run(`${route}?filter=${slug}`);
       assert.equal(response.status, 302);
       assert.equal(response.headers.get('Location'), `/hiddenpage/camera/?filter=${slug}`);

@@ -16,7 +16,7 @@ const maxRecordingSeconds = 60;
 const captureButtonClass = 'grid h-12 w-12 shrink-0 place-items-center rounded-full bg-black/55 text-white hover:bg-black/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:opacity-40';
 
 export default function CameraExperience({ sample, onClose }: { sample: ArSample; onClose: () => void }) {
-  const { name, slug, image, video, embeddedLogo = false } = sample;
+  const { name, slug, image, video, embeddedLogo = false, embeddedNarration = false } = sample;
   const guided = slug === 'tropical-mandala' || slug === 'tropical-mandala-working';
   const narration = useRef<ReturnType<typeof createNarrationTransport> | null>(null);
   const [voiceReady, setVoiceReady] = useState(!guided);
@@ -263,7 +263,7 @@ export default function CameraExperience({ sample, onClose }: { sample: ArSample
       const monitor = context.createGain();
       const recordedMusic = context.createGain();
       monitor.gain.value = 0;
-      recordedMusic.gain.value = guided ? 1 : 0.35;
+      recordedMusic.gain.value = guided || embeddedNarration ? 1 : 0.35;
       const musicBed = context.createGain();
       musicBed.gain.value = guided ? 0.3 : 1;
       soundtrack.connect(musicBed);
