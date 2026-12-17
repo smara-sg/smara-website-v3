@@ -1,4 +1,4 @@
-export const workingFilterSlugs = ['moonlit-mandala', 'mountain-mandala', 'tropical-mandala-working', 'rainforest-mandala', 'beach-doorway'] as const;
+export const workingFilterSlugs = ['moonlit-mandala', 'mountain-mandala', 'tropical-mandala-working', 'rainforest-mandala', 'beach-doorway', 'mountain-mist', 'sun-and-sea'] as const;
 export const filterSlugs = ['tropical-mandala', ...workingFilterSlugs] as const;
 
 export function filterPath(slug: string) {

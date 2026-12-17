@@ -52,6 +52,8 @@ const workingArSamples: ArSample[] = [
   { ...publicArSamples[0], slug: 'tropical-mandala-working', newRow: true },
   { name: 'Rainforest Mandala', slug: 'rainforest-mandala', image: '/images/ar-rainforest-mandala.jpg', video: '/hiddenpage/media/rainforest-mandala.mp4', embeddedLogo: true, embeddedNarration: true },
   { name: 'Beach Doorway', slug: 'beach-doorway', image: '/images/ar-beach-doorway.jpg', video: '/hiddenpage/media/beach-doorway.mp4', embeddedLogo: true, embeddedNarration: true },
+  { name: 'Mountain Mist', slug: 'mountain-mist', image: '/images/ar-mountain-mist.jpg', video: '/hiddenpage/media/mountain-mist.mp4', embeddedLogo: true, embeddedNarration: true },
+  { name: 'Sun and Sea', slug: 'sun-and-sea', image: '/images/ar-sun-and-sea.jpg', video: '/hiddenpage/media/sun-and-sea.mp4', embeddedLogo: true, embeddedNarration: true },
 ];
 const collectionSamples = [
   { name: 'Moonlit Mandala', slug: 'moonlit-mandala', image: '/images/ar-mandala-2g.jpg' },

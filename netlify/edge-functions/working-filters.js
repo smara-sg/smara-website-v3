@@ -1,7 +1,7 @@
 // Only a verifier is deployed. The owner password is never included in source.
 const owner = {"username":"smara","salt":"d3f5539af0ab97ce1250da8ee0070a93","passwordHash":"e2791c2546449fc1a5a3beed4bbb85dea048da94a1f5c6bce08b468215c1a19d"};
 
-const privateSlugs = new Set(['moonlit-mandala', 'mountain-mandala', 'rainforest-mandala', 'beach-doorway']);
+const privateSlugs = new Set(['moonlit-mandala', 'mountain-mandala', 'rainforest-mandala', 'beach-doorway', 'mountain-mist', 'sun-and-sea']);
 const retiredSlugs = new Set(['moonlit-lotus-pond', 'misty-mountain', 'tropical-beach']);
 function secureHeaders(headers = new Headers()) {
   headers.set('Cache-Control', 'private, no-store, max-age=0');

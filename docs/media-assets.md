@@ -13,3 +13,10 @@
 - Both retain 720×1280, 30 fps and the full source audio track. Video is H.264 with a front-loaded MP4 index for progressive playback; audio is copied without re-encoding.
 - These clips already contain narration. No additional Lilian voice track is layered over them; embedded audio feeds playback and recording at its supplied mix level.
 - Both camera URLs, share/QR URLs and raw videos remain under the owner-protected `/hiddenpage/` route.
+
+## Mountain Mist and Sun and Sea
+
+- Mountain Mist: `public/hiddenpage/media/mountain-mist.mp4`, sourced from `SMARA mandala animation 006 (mountain mist)-voice.mp4`.
+- Sun and Sea: `public/hiddenpage/media/sun-and-sea.mp4`, sourced from `SMARA mandala animation 007 (sun and sea)-voice.mp4`.
+- Both use the same camera and capture pipeline as the other hidden filters. They retain the full source audio mix, without an additional narration layer, and loop during playback.
+- Optimized H.264 MP4s retain 720×1280 at 30 fps with copied AAC audio and fast-start indexes. Video links remain under the protected `/hiddenpage/` route.
