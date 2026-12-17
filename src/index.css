@@ -1,5 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap');
 
+@font-face {
+  font-family: 'SMARA Crayon';
+  src: url('/fonts/cabin-sketch-bold-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -33,6 +41,15 @@
 }
 
 @layer components {
+  .cart-empty-message {
+    font-family: 'SMARA Crayon', 'Trebuchet MS', sans-serif;
+    font-size: clamp(1.5rem, 4vw, 1.875rem);
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #bc3e76;
+  }
+
   .section {
     @apply px-6 py-24 md:py-32;
   }
