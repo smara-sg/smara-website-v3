@@ -54,6 +54,9 @@ const workingArSamples: ArSample[] = [
   { name: 'Beach Doorway', slug: 'beach-doorway', image: '/images/ar-beach-doorway.jpg', video: '/hiddenpage/media/beach-doorway.mp4', embeddedLogo: true, embeddedNarration: true },
   { name: 'Mountain Mist', slug: 'mountain-mist', image: '/images/ar-mountain-mist.jpg', video: '/hiddenpage/media/mountain-mist.mp4', embeddedLogo: true, embeddedNarration: true },
   { name: 'Sun and Sea', slug: 'sun-and-sea', image: '/images/ar-sun-and-sea.jpg', video: '/hiddenpage/media/sun-and-sea.mp4', embeddedLogo: true, embeddedNarration: true },
+  { name: 'Waterfall Peace', slug: 'waterfall-peace', image: '/images/ar-waterfall-peace.jpg', video: '/hiddenpage/media/waterfall-peace.mp4', embeddedLogo: true, embeddedNarration: true },
+  { name: 'Dancing Lights', slug: 'dancing-lights', image: '/images/ar-dancing-lights.jpg', video: '/hiddenpage/media/dancing-lights.mp4', embeddedLogo: true, embeddedNarration: true },
+  { name: 'Snow Cones', slug: 'snow-cones', image: '/images/ar-snow-cones.jpg', video: '/hiddenpage/media/snow-cones.mp4', embeddedLogo: true, embeddedNarration: true },
 ];
 const collectionSamples = [
   { name: 'Moonlit Mandala', slug: 'moonlit-mandala', image: '/images/ar-mandala-2g.jpg' },
@@ -186,6 +189,14 @@ function GameProductionPage() {
         </div>
         <p className="mt-1 text-base text-mute">A Singapore platform adventure. Hop through 12 little neighbourhoods and bring your breakfast buddies home.</p>
         <iframe title="Kaya’s Punggol Hop" src="/gameproduction/punggol-hop.html" sandbox="allow-scripts" loading="lazy" className="mt-3 block h-[min(85dvh,780px)] min-h-[440px] w-full rounded-2xl border-0" />
+      </section>
+      <section id="pocket-4wd" aria-labelledby="racer-heading">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="racer-heading" className="text-xl font-semibold text-ink">Pocket 4WD: Punggol Dash</h2>
+          <a href="/gameproduction/pocket-4wd.html" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-black/15 px-4 py-2 text-sm font-medium text-ink hover:bg-black/5">Open game in its own tab</a>
+        </div>
+        <p className="mt-1 text-base text-mute">A retro mini 4WD sprint through Punggol. Chase checkpoints, dodge rivals and beat the clock. Use arrows/WASD or the touch controls.</p>
+        <iframe title="Pocket 4WD: Punggol Dash" src="/gameproduction/pocket-4wd.html" sandbox="allow-scripts" loading="lazy" className="mt-3 block h-[min(85dvh,780px)] min-h-[480px] w-full rounded-2xl border-0" />
       </section>
     </div> : <p role="status" className="mt-10 text-mute">Owner access required. <a href="/gameproduction/" className="underline">Sign in</a></p>}
   </main>;

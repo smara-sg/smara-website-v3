@@ -13,7 +13,7 @@ test('public pages, beach camera and collection posters stay public', async () =
   for (const path of ['/ar-experience/', '/ar-camera/?filter=tropical-mandala', '/images/ar-mandala-2g.jpg']) assert.equal((await run(path)).status, 200);
 });
 test('private pages, camera, aliases and raw videos require authentication', async () => {
-  for (const path of ['/hiddenpage/', '/hiddenpage/index.html', '/hiddenpage/camera/?filter=moonlit-mandala', '/hiddenpage/access.json', '/hiddenpage/media/moonlit-mandala.mp4', '/hiddenpage/media/rainforest-mandala.mp4', '/hiddenpage/media/mountain-mist.mp4', '/hiddenpage/media/sun-and-sea.mp4', '/hiddenpage/camera/?filter=mountain-mist', '/hiddenpage/camera/?filter=sun-and-sea', '/hiddenpage/media/beach-doorway.mp4', '/hiddenpage/camera/?filter=rainforest-mandala', '/hiddenpage/camera/?filter=beach-doorway', '/images/ar-mandala-2g.mp4', '/images/ar-mandala-3b.mp4', '/%68iddenpage/camera/index.html']) {
+  for (const path of ['/hiddenpage/', '/hiddenpage/index.html', '/hiddenpage/camera/?filter=moonlit-mandala', '/hiddenpage/access.json', '/hiddenpage/media/moonlit-mandala.mp4', '/hiddenpage/media/rainforest-mandala.mp4', '/hiddenpage/media/mountain-mist.mp4', '/hiddenpage/media/waterfall-peace.mp4', '/hiddenpage/media/dancing-lights.mp4', '/hiddenpage/media/snow-cones.mp4', '/hiddenpage/media/sun-and-sea.mp4', '/hiddenpage/camera/?filter=mountain-mist', '/hiddenpage/camera/?filter=sun-and-sea', '/hiddenpage/media/beach-doorway.mp4', '/hiddenpage/camera/?filter=rainforest-mandala', '/hiddenpage/camera/?filter=beach-doorway', '/images/ar-mandala-2g.mp4', '/images/ar-mandala-3b.mp4', '/%68iddenpage/camera/index.html']) {
     const response = await run(path);
     assert.equal(response.status, 401, path);
     assert.match(response.headers.get('WWW-Authenticate'), /^Basic /);
@@ -24,14 +24,14 @@ test('incorrect and malformed credentials cannot access private routes', async (
   for (const value of ['Basic !!!', 'Bearer token', 'Basic ' + Buffer.from('smara:wrong').toString('base64'), 'Basic ' + Buffer.from('other:test-only-password').toString('base64')]) assert.equal((await run('/hiddenpage/', { authorization: value })).status, 401);
 });
 test('game production is owner-only across direct, index, encoded and access-check URLs', async () => {
-  for (const path of ['/gameproduction', '/gameproduction/', '/gameproduction/index.html', '/%67ameproduction/', '/gameproduction/access.json', '/gameproduction/explorer.html', '/gameproduction/punggol-hop.html']) {
+  for (const path of ['/gameproduction', '/gameproduction/', '/gameproduction/index.html', '/%67ameproduction/', '/gameproduction/access.json', '/gameproduction/explorer.html', '/gameproduction/punggol-hop.html', '/gameproduction/pocket-4wd.html']) {
     const denied = await run(path);
     assert.equal(denied.status, 401, path);
     const allowed = await run(path, { authorization });
     assert.equal(allowed.status, 200, path);
     assert.match(allowed.headers.get('X-Robots-Tag'), /noindex/);
     assert.match(allowed.headers.get('Cache-Control'), /no-store/);
-    assert.equal(allowed.headers.get('Content-Security-Policy'), (path.endsWith('explorer.html') || path.endsWith('punggol-hop.html')) ? "frame-ancestors 'self'" : "frame-ancestors 'none'");
+    assert.equal(allowed.headers.get('Content-Security-Policy'), (path.endsWith('explorer.html') || path.endsWith('punggol-hop.html') || path.endsWith('pocket-4wd.html')) ? "frame-ancestors 'self'" : "frame-ancestors 'none'");
     if (path.endsWith('access.json')) assert.deepEqual(await allowed.json(), { authorized: true });
   }
 });
@@ -49,7 +49,7 @@ test('authenticated owner can load page, access check and ranged media without p
 });
 test('old private links redirect to password-protected camera, retired links to gallery', async () => {
   for (const route of ['/ar-camera/', '/ar-experience/', '/ar-camera/index.html']) {
-    for (const slug of ['moonlit-mandala', 'mountain-mandala', 'rainforest-mandala', 'beach-doorway', 'mountain-mist', 'sun-and-sea']) {
+    for (const slug of ['moonlit-mandala', 'mountain-mandala', 'rainforest-mandala', 'beach-doorway', 'mountain-mist', 'sun-and-sea', 'waterfall-peace', 'dancing-lights', 'snow-cones']) {
       const response = await run(`${route}?filter=${slug}`);
       assert.equal(response.status, 302);
       assert.equal(response.headers.get('Location'), `/hiddenpage/camera/?filter=${slug}`);

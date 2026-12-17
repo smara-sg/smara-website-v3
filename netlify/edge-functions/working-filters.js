@@ -1,7 +1,7 @@
 // Only a verifier is deployed. The owner password is never included in source.
 const owner = {"username":"smara","salt":"d3f5539af0ab97ce1250da8ee0070a93","passwordHash":"e2791c2546449fc1a5a3beed4bbb85dea048da94a1f5c6bce08b468215c1a19d"};
 
-const privateSlugs = new Set(['moonlit-mandala', 'mountain-mandala', 'rainforest-mandala', 'beach-doorway', 'mountain-mist', 'sun-and-sea']);
+const privateSlugs = new Set(['moonlit-mandala', 'mountain-mandala', 'rainforest-mandala', 'beach-doorway', 'mountain-mist', 'sun-and-sea', 'waterfall-peace', 'dancing-lights', 'snow-cones']);
 const retiredSlugs = new Set(['moonlit-lotus-pond', 'misty-mountain', 'tropical-beach']);
 function secureHeaders(headers = new Headers()) {
   headers.set('Cache-Control', 'private, no-store, max-age=0');
@@ -75,7 +75,7 @@ export function createWorkingFilterGate(owner, allowMember = memberAllowed) {
     }
     const response = await context.next();
     const headers = secureHeaders(new Headers(response.headers));
-    if (['/gameproduction/explorer.html', '/gameproduction/punggol-hop.html'].includes(path)) headers.set('Content-Security-Policy', "frame-ancestors 'self'");
+    if (['/gameproduction/explorer.html', '/gameproduction/punggol-hop.html', '/gameproduction/pocket-4wd.html'].includes(path)) headers.set('Content-Security-Policy', "frame-ancestors 'self'");
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   };
 }
