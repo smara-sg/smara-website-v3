@@ -68,7 +68,7 @@ const overlayClass = 'flex min-h-11 max-w-full flex-col items-center justify-cen
 const arLogo = '/images/smara-ar-logo.png';
 const CameraExperience = lazy(() => import('./components/CameraExperience'));
 
-function ArFilterCard({ sample, onQr }: { sample: ArSample; onQr: (sample: ArSample) => void }) {
+function ArFilterCard({ sample, onQr, number }: { sample: ArSample; onQr: (sample: ArSample) => void; number?: number }) {
   return <li className={`mx-auto w-full max-w-[22rem] min-w-0 ${sample.newRow ? 'min-[480px]:col-span-2 min-[480px]:max-w-[calc(50%_-_0.75rem)]' : ''}`}>
     <div className="relative">
       <OptimizedImage src={sample.image} alt={sample.name} width={1080} height={1920} sizes="(min-width: 768px) 280px, (min-width: 400px) 352px, calc(100vw - 48px)" className="block h-auto w-full rounded-2xl sm:rounded-3xl" />
@@ -78,6 +78,7 @@ function ArFilterCard({ sample, onQr }: { sample: ArSample; onQr: (sample: ArSam
         </a>
       </div>
     </div>
+    {number !== undefined && <p className="mt-3 text-center text-sm font-medium tabular-nums tracking-wide text-mute">{number}</p>}
     <div className="mt-3 flex items-center justify-center gap-5 text-base text-mute">
       <Link to={filterPath(sample.slug)} target="_blank" rel="noopener noreferrer" aria-label={`Share ${sample.name}`} className="inline-flex min-h-12 items-center gap-2 hover:text-ink"><Link2 size={18} strokeWidth={1.5} aria-hidden="true" />share</Link>
       <button type="button" onClick={() => onQr(sample)} aria-label={`QR code for ${sample.name}`} className="inline-flex min-h-12 items-center gap-2 hover:text-ink"><QrCode size={18} strokeWidth={1.5} aria-hidden="true" />QR code</button>
@@ -144,7 +145,7 @@ function ArExperiencePage({ working = false }: { working?: boolean }) {
       <h1 className="display">{working ? 'hidden: working filters' : 'Augmented Reality (AR) Experience'}</h1>
       {allowed ? <>
         <ul aria-label={working ? 'Working AR filters' : 'AR filter samples'} className={working ? 'mx-auto mt-10 grid max-w-xl grid-cols-1 gap-6 min-[480px]:grid-cols-2' : 'mx-auto mt-10 w-full max-w-[22rem] md:max-w-[15rem]'}>
-          {(working ? workingArSamples : publicArSamples).map(sample => <ArFilterCard key={sample.slug} sample={sample} onQr={setQrSample} />)}
+          {(working ? workingArSamples : publicArSamples).map((sample, index) => <ArFilterCard key={sample.slug} sample={sample} number={working ? 260001 + index : undefined} onQr={setQrSample} />)}
         </ul>
         {!working && <CollectionCards />}
       </> : <p role="status" className="mt-10">Owner access required. <a href="/hiddenpage/" className="underline">Sign in</a></p>}
