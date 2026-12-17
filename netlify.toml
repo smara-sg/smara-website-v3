@@ -88,3 +88,8 @@ node_bundler = "esbuild"
   from = "/my-filters/camera"
   to = "/my-filters/camera/index.html"
   status = 200
+
+[[redirects]]
+  from = "/cart"
+  to = "/cart/index.html"
+  status = 200

@@ -1,5 +1,6 @@
+import { shopFilters } from '../../shared/filterCatalog.mjs';
 export const SESSION_COOKIE = '__Host-smara-member';
-export const MEMBER_FILTERS = new Set(['moonlit-mandala', 'mountain-mandala', 'waterfall-kingfisher']);
+export const MEMBER_FILTERS = new Set(shopFilters.map(filter => filter.slug));
 export const privateHeaders = {
   'Content-Type': 'application/json', 'Cache-Control': 'private, no-store',
   'CDN-Cache-Control': 'no-store', 'Netlify-CDN-Cache-Control': 'no-store',

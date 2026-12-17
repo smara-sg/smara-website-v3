@@ -7,6 +7,7 @@ import { createSessionHandler } from '../netlify/functions/member-session.mjs';
 import { createFiltersHandler } from '../netlify/functions/member-filters.mjs';
 import { createWorkingFilterGate } from '../netlify/edge-functions/working-filters.js';
 import { isPublicKey } from '../netlify/functions/auth-config.mjs';
+import { shopFilters } from '../shared/filterCatalog.mjs';
 
 const token = `testheader.${Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 600 })).toString('base64url')}.testsignature`;
 const service = { user: async value => value === token ? { id: 'member-a' } : null, filters: async () => ['moonlit-mandala'] };
@@ -84,6 +85,16 @@ test('auth service fails closed when configuration is missing or its provider is
   assert.equal(await missing.allowed(token, 'moonlit-mandala'), false);
   const offline = createMemberService({ url: 'https://example.supabase.co', key: 'public', fetcher: async () => { throw new Error('offline'); } });
   assert.equal(await offline.allowed(token, 'moonlit-mandala'), false);
+});
+test('each paid media URL checks its own entitlement without unlocking the owner gallery or waterfall', async () => {
+  const protectedFilters = shopFilters.filter(filter => filter.video.startsWith('/hiddenpage/'));
+  for (const purchased of protectedFilters) {
+    const gate = createWorkingFilterGate({ username: 'owner', salt: 'test', passwordHash: '00'.repeat(32) }, async (_request, slug) => slug === purchased.slug);
+    const run = path => gate(new Request('https://smara.online' + path), { next: async () => new Response('video', { status: 206 }) });
+    assert.equal((await run(purchased.video)).status, 206, purchased.slug);
+    for (const other of protectedFilters.filter(filter => filter.slug !== purchased.slug)) assert.equal((await run(other.video)).status, 401, other.slug);
+    for (const ownerPath of ['/hiddenpage/', '/hiddenpage/access.json', '/hiddenpage/camera/?filter=' + purchased.slug, '/hiddenpage/media/waterfall-peace.mp4']) assert.equal((await run(ownerPath)).status, 401, ownerPath);
+  }
 });
 test('post-login destinations cannot redirect to another website or back into login', async () => {
   const source = fs.readFileSync(new URL('../src/auth/client.ts', import.meta.url), 'utf8');

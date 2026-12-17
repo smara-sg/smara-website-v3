@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { Menu, ShoppingCart, UserRound, X } from 'lucide-react';
 import { useAuth } from '../auth/context';
 import OptimizedImage from './OptimizedImage';
+import { useCart } from '../shop/context';
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `text-sm transition-colors duration-200 ${
@@ -11,6 +12,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 
 export default function Navigation() {
   const { user } = useAuth();
+  const { items } = useCart();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const closeMenu = () => {
@@ -39,7 +41,7 @@ export default function Navigation() {
           <NavLink to="/gallery" className={linkClass} onClick={closeMenu}>Artwork</NavLink>
           <NavLink to="/events" className={linkClass} onClick={closeMenu}>Events</NavLink>
           <NavLink to="/ar-experience" className={linkClass} onClick={closeMenu}>Augmented Reality (AR) Experience</NavLink>
-          <NavLink to="/buy-your-own" className={linkClass} onClick={closeMenu}>Collect yours now!</NavLink>
+          <NavLink to="/buy-your-own" className={linkClass} onClick={closeMenu}>Get Yours Now</NavLink>
           <NavLink to="/about" className={linkClass} onClick={closeMenu}>About</NavLink>
         </div>
 
@@ -48,13 +50,14 @@ export default function Navigation() {
             <UserRound size={22} strokeWidth={1.5} aria-hidden="true" />
           </NavLink>
           <NavLink
-            to="/buy-your-own"
-            aria-label="Cart"
-            title="Collect yours now!"
+            to="/cart/"
+            aria-label={`Cart${items.length ? `, ${items.length} ${items.length === 1 ? 'filter' : 'filters'}` : ''}`}
+            title="Your cart"
             onClick={closeMenu}
-            className="inline-flex h-12 w-12 items-center justify-center rounded-full text-ink transition-colors hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="relative inline-flex h-12 w-12 items-center justify-center rounded-full text-ink transition-colors hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <ShoppingCart size={24} strokeWidth={1.5} aria-hidden="true" />
+            {items.length > 0 && <span aria-hidden="true" className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-xs text-white">{items.length}</span>}
           </NavLink>
         <button
           type="button"
@@ -74,7 +77,7 @@ export default function Navigation() {
             <NavLink to="/gallery" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>Artwork</NavLink>
             <NavLink to="/events" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>Events</NavLink>
             <NavLink to="/ar-experience" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>Augmented Reality (AR) Experience</NavLink>
-            <NavLink to="/buy-your-own" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>Collect yours now!</NavLink>
+            <NavLink to="/buy-your-own" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>Get Yours Now</NavLink>
             <NavLink to="/about" className="rounded-xl px-3 py-3 text-lg text-ink" onClick={closeMenu}>About</NavLink>
             <div role="group" aria-label="My account" className="flex flex-col">
               <div className="flex items-center">

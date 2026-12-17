@@ -15,15 +15,17 @@ function fixture() {
   const calls = [];
   const services = {
     configured: true,
-    env: { STRIPE_MOUNTAIN_PRICE_ID: 'price_mountain', STRIPE_CHECKOUT_ENABLED: 'true', STRIPE_WEBHOOK_SECRET: 'whsec_test_only' },
+    env: { STRIPE_MOUNTAIN_PRICE_ID: 'price_mountain', STRIPE_CHECKOUT_ENABLED: 'true', STRIPE_CART_ENABLED: 'true', STRIPE_WEBHOOK_SECRET: 'whsec_test_only' },
     auth: { user: async value => value === token ? { id: 'user-a' } : null, filters: async () => ['moonlit-mandala'] },
     customer: async user => { assert.equal(user, 'user-a'); return 'cus_authoritative'; },
     database: async (path, options) => calls.push({ path, body: JSON.parse(options.body) }),
     stripe: {
       webhooks: stripeSigner.webhooks,
+      prices: { retrieve: async id => ({ id, active: true, unit_amount: 1000, currency: id.endsWith('_usd') ? 'usd' : 'sgd' }) },
       checkout: { sessions: {
         create: async (params, options) => { calls.push({ params, options }); return { url: 'https://checkout.stripe.com/c/pay/example' }; },
-        retrieve: async () => ({ id: 'cs_paid', mode: 'payment', status: 'complete', payment_status: 'paid', customer: 'cus_authoritative', amount_total: 1000, currency: 'sgd', metadata: { smara_filter: 'mountain-mandala' }, line_items: { data: [{ quantity: 1, price: { id: 'price_mountain' } }] }, payment_intent: { id: 'pi_paid', latest_charge: { id: 'ch_paid', refunded: false, disputed: false } } }),
+        listLineItems: async () => ({ data: [{ quantity: 1, price: { id: 'price_mountain' }, amount_total: 1000, currency: 'sgd' }], has_more: false }),
+        retrieve: async () => ({ id: 'cs_paid', mode: 'payment', status: 'complete', payment_status: 'paid', customer: 'cus_authoritative', amount_total: 1000, currency: 'sgd', metadata: { smara_filter: 'mountain-mandala' }, line_items: { data: [{ quantity: 1, price: { id: 'price_mountain' }, amount_total: 1000, currency: 'sgd' }] }, payment_intent: { id: 'pi_paid', latest_charge: { id: 'ch_paid', refunded: false, disputed: false } } }),
       } },
       billingPortal: { sessions: { create: async params => { calls.push({ params }); return { url: 'https://billing.stripe.com/example' }; } } },
       charges: { retrieve: async () => ({ payment_intent: 'pi_disputed', disputed: true }) },
@@ -98,18 +100,24 @@ test('signed checkout notifications re-check Stripe and pass only the customer m
   const { services, calls, webhook } = fixture();
   assert.equal((await createWebhookHandler(services)(webhook('checkout.session.completed', { id: 'cs_paid', metadata: { user_id: 'victim' } }))).statusCode, 200);
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].path, 'rpc/record_smara_purchase');
+  assert.equal(calls[0].path, 'rpc/record_smara_cart');
   assert.equal(calls[0].body.p_customer, 'cus_authoritative');
   assert.equal(calls[0].body.user_id, undefined);
 });
-test('unpaid, setup and wrong-price sessions never grant a filter', async () => {
-  for (const overrides of [{ payment_status: 'unpaid' }, { mode: 'setup' }, { line_items: { data: [{ quantity: 1, price: { id: 'price_wrong' } }] } }]) {
+test('unpaid and setup sessions never grant a filter', async () => {
+  for (const overrides of [{ payment_status: 'unpaid' }, { mode: 'setup' }]) {
     const { services, calls, webhook } = fixture();
     const original = services.stripe.checkout.sessions.retrieve;
     services.stripe.checkout.sessions.retrieve = async () => ({ ...await original(), ...overrides });
     assert.equal((await createWebhookHandler(services)(webhook('checkout.session.completed'))).statusCode, 200);
     assert.equal(calls.length, 0);
   }
+});
+test('wrong-price paid sessions fail closed and request webhook retry', async () => {
+  const { services, calls, webhook } = fixture();
+  services.stripe.checkout.sessions.listLineItems = async () => ({ data: [{ quantity: 1, price: { id: 'price_wrong' }, amount_total: 1000, currency: 'sgd' }] });
+  assert.equal((await createWebhookHandler(services)(webhook('checkout.session.completed'))).statusCode, 503);
+  assert.equal(calls.length, 0);
 });
 test('database delivery failures ask Stripe to retry instead of acknowledging a lost purchase', async () => {
   const { services, webhook } = fixture();
@@ -125,4 +133,53 @@ test('refunded purchases are blocked before grant and disputes are looked up on 
   assert.equal(calls[0].body.p_intent, 'pi_refunded');
   await createWebhookHandler(services)(webhook('charge.dispute.created', { charge: 'ch_disputed' }));
   assert.equal(calls.at(-1).body.p_intent, 'pi_disputed');
+});
+
+test('a multi-filter cart uses only server prices, records every item in one atomic grant, and preserves cart identity', async () => {
+  const { services, calls, request, webhook } = fixture();
+  services.env.STRIPE_FILTER_PRICE_IDS = JSON.stringify({ 'beach-doorway': { sgd: 'price_door' } });
+  const handler = createBillingHandler(services);
+  const result = await handler(request({ action: 'purchase', filters: ['mountain-mandala','beach-doorway'], amount: 1, price: 'price_fake' }));
+  assert.equal(result.statusCode, 200);
+  assert.deepEqual(calls[0].params.line_items, [{ price: 'price_door', quantity: 1 },{ price: 'price_mountain', quantity: 1 }]);
+  assert.deepEqual(JSON.parse(calls[0].params.metadata.smara_filters), ['beach-doorway','mountain-mandala']);
+  assert.match(calls[0].params.success_url, /session_id=\{CHECKOUT_SESSION_ID\}/);
+  const firstKey = calls[0].options.idempotencyKey;
+  await handler(request({ action: 'purchase', filters: ['mountain-mandala'] }));
+  assert.notEqual(firstKey, calls[1].options.idempotencyKey);
+  services.stripe.checkout.sessions.retrieve = async () => ({ id: 'cs_multi', mode: 'payment', status: 'complete', payment_status: 'paid', customer: 'cus_authoritative', amount_total: 2000, currency: 'sgd', metadata: { smara_filters: '["beach-doorway","mountain-mandala"]' }, payment_intent: { id: 'pi_multi', latest_charge: { refunded: false, disputed: false } } });
+  services.stripe.checkout.sessions.listLineItems = async () => ({ data: [{ quantity: 1, price: { id: 'price_door' }, amount_total: 1000, currency: 'sgd' },{ quantity: 1, price: { id: 'price_mountain' }, amount_total: 1000, currency: 'sgd' }] });
+  calls.length=0;
+  assert.equal((await createWebhookHandler(services)(webhook('checkout.session.completed'))).statusCode, 200);
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].path,'rpc/record_smara_cart');
+  assert.deepEqual(calls[0].body.p_items.map(item=>item.filter_slug),['beach-doorway','mountain-mandala']);
+  assert.equal(calls[0].body.p_amount,2000);
+});
+test('duplicate, free, hidden waterfall and unsupported cart selections never open Stripe', async () => {
+  const { services, calls, request } = fixture();
+  for (const filters of [[],['mountain-mandala','mountain-mandala'],['moonlit-mandala'],['waterfall-peace'],['waterfall-kingfisher'],['unknown']]) {
+    assert.equal((await createBillingHandler(services)(request({action:'purchase',filters}))).statusCode,409);
+  }
+  assert.equal(calls.length,0);
+});
+test('a deactivated or wrong-currency Stripe price cannot be purchased', async () => {
+  for (const override of [{ active:false },{currency:'usd'},{recurring:{interval:'month'}},{unit_amount:0}]) {
+    const { services, calls, request } = fixture();
+    services.stripe.prices.retrieve=async ()=>({active:true,currency:'sgd',unit_amount:1000,...override});
+    assert.equal((await createBillingHandler(services)(request({action:'purchase',filters:['mountain-mandala']}))).statusCode,409);
+    assert.equal(calls.length,0);
+  }
+});
+test('order status belongs to the signed-in customer and waits for every entitlement', async () => {
+  const { services, request } = fixture();
+  services.database=async ()=>[{customer_id:'cus_authoritative'}];
+  services.stripe.checkout.sessions.retrieve=async ()=>({customer:'cus_authoritative',client_reference_id:'user-a',mode:'payment',status:'complete',payment_status:'paid',metadata:{smara_filters:'["mountain-mandala","beach-doorway"]'}});
+  const handler=createBillingHandler(services);
+  services.auth.filters=async ()=>['mountain-mandala'];
+  assert.equal(JSON.parse((await handler(request({action:'status',session:'cs_test_paid'}))).body).status,'pending');
+  services.auth.filters=async ()=>['mountain-mandala','beach-doorway'];
+  assert.equal(JSON.parse((await handler(request({action:'status',session:'cs_test_paid'}))).body).status,'ready');
+  services.database=async ()=>[{customer_id:'cus_other'}];
+  assert.equal((await handler(request({action:'status',session:'cs_test_paid'}))).statusCode,403);
 });

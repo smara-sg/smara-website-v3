@@ -19,7 +19,7 @@ if (!template.includes('<!--app-html-->') || !template.includes('<!--seo:start--
 
 const { render } = await import(pathToFileURL(serverEntry).href)
 
-const routes = ['/', '/gallery', '/events', '/about', '/art-cards', '/ar-experience', '/buy-your-own', '/ar-camera', '/hiddenpage', '/hiddenpage/camera', '/gameproduction', '/account', '/my-filters', '/my-filters/camera']
+const routes = ['/', '/gallery', '/events', '/about', '/art-cards', '/ar-experience', '/buy-your-own', '/cart', '/ar-camera', '/hiddenpage', '/hiddenpage/camera', '/gameproduction', '/account', '/my-filters', '/my-filters/camera']
 const markers = {
   '/account': 'Welcome back',
   '/my-filters': 'My filters',
@@ -29,7 +29,8 @@ const markers = {
   '/events': 'SMARA Events',
   '/about': 'About SMARA',
   '/ar-experience': 'Augmented Reality (AR) Experience',
-  '/buy-your-own': 'Collect yours now!',
+  '/buy-your-own': 'Get Yours Now',
+  '/cart': 'Your cart',
   '/ar-camera': 'SMARA AR camera',
   '/hiddenpage': 'hidden: working filters',
   '/hiddenpage/camera': 'SMARA AR camera',

@@ -1,3 +1,4 @@
+import { shopFilters } from '../../shared/filterCatalog.mjs';
 // Only a verifier is deployed. The owner password is never included in source.
 const owner = {"username":"smara","salt":"d3f5539af0ab97ce1250da8ee0070a93","passwordHash":"e2791c2546449fc1a5a3beed4bbb85dea048da94a1f5c6bce08b468215c1a19d"};
 
@@ -58,7 +59,7 @@ export function createWorkingFilterGate(owner, allowMember = memberAllowed) {
       || path === '/gameproduction' || path.startsWith('/gameproduction/')
       || /^\/images\/ar-mandala-(2g|3b)\.mp4$/.test(path);
     if (!protectedPath) return context.next();
-    const mediaSlug = path === '/images/ar-mandala-2g.mp4' ? 'moonlit-mandala' : path === '/images/ar-mandala-3b.mp4' ? 'mountain-mandala' : null;
+    const mediaSlug = shopFilters.find(filter => filter.video === path)?.slug ?? (path === '/hiddenpage/media/moonlit-mandala.mp4' ? 'moonlit-mandala' : path === '/hiddenpage/media/mountain-mandala.mp4' ? 'mountain-mandala' : null);
     const ownerAccess = await authorized(request, owner);
     const customerAccess = !ownerAccess && mediaSlug && await allowMember(request, mediaSlug);
     if (!customerAccess && !ownerAccess) {

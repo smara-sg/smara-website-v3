@@ -24,6 +24,10 @@ import AuthProvider from './auth/AuthProvider';
 import AccountPage from './components/AccountPage';
 import MyFiltersPage, { MemberAccess } from './components/MyFiltersPage';
 import { memberSamples } from './auth/filterCatalog';
+import { filters, shopFilters } from '../shared/filterCatalog.mjs';
+import CartProvider from './shop/CartProvider';
+import CartPage from './components/CartPage';
+import { useCart } from './shop/context';
 
 function Home() {
   return (
@@ -46,26 +50,10 @@ import type { ArSample } from './ar/types';
 const publicArSamples: ArSample[] = [
   { name: 'Tropical Mandala', slug: 'tropical-mandala', image: '/images/ar-mandala-1h.jpg', video: '/images/ar-mandala-001h.mp4', embeddedLogo: true },
 ];
-const workingArSamples: ArSample[] = [
-  { name: 'Moonlit Mandala', slug: 'moonlit-mandala', image: '/images/ar-mandala-2g.jpg', video: '/hiddenpage/media/moonlit-mandala.mp4', embeddedLogo: true },
-  { name: 'Mountain Mandala', slug: 'mountain-mandala', image: '/images/ar-mandala-3b.jpg', video: '/hiddenpage/media/mountain-mandala.mp4', embeddedLogo: true },
-  { ...publicArSamples[0], slug: 'tropical-mandala-working', newRow: true },
-  { name: 'Rainforest Mandala', slug: 'rainforest-mandala', image: '/images/ar-rainforest-mandala.jpg', video: '/hiddenpage/media/rainforest-mandala.mp4', embeddedLogo: true, embeddedNarration: true },
-  { name: 'Beach Doorway', slug: 'beach-doorway', image: '/images/ar-beach-doorway.jpg', video: '/hiddenpage/media/beach-doorway.mp4', embeddedLogo: true, embeddedNarration: true },
-  { name: 'Mountain Mist', slug: 'mountain-mist', image: '/images/ar-mountain-mist.jpg', video: '/hiddenpage/media/mountain-mist.mp4', embeddedLogo: true, embeddedNarration: true },
-  { name: 'Sun and Sea', slug: 'sun-and-sea', image: '/images/ar-sun-and-sea.jpg', video: '/hiddenpage/media/sun-and-sea.mp4', embeddedLogo: true, embeddedNarration: true },
-  { name: 'Waterfall Peace', slug: 'waterfall-peace', image: '/images/ar-waterfall-peace.jpg', video: '/hiddenpage/media/waterfall-peace.mp4', embeddedLogo: true, embeddedNarration: true },
-  { name: 'Dancing Lights', slug: 'dancing-lights', image: '/images/ar-dancing-lights.jpg', video: '/hiddenpage/media/dancing-lights.mp4', embeddedLogo: true, embeddedNarration: true },
-  { name: 'Snow Cones', slug: 'snow-cones', image: '/images/ar-snow-cones.jpg', video: '/hiddenpage/media/snow-cones.mp4', embeddedLogo: true, embeddedNarration: true },
-];
-const collectionSamples = [
-  { name: 'Moonlit Mandala', slug: 'moonlit-mandala', image: '/images/ar-mandala-2g.jpg' },
-  { name: 'Mountain Mandala', slug: 'mountain-mandala', image: '/images/ar-mandala-3b.jpg' },
-  { name: 'Waterfall and Kingfisher', slug: 'waterfall-kingfisher', image: '/images/ar-waterfall-kingfisher.jpg', showBrand: true },
-];
+const workingArSamples = filters;
+const collectionSamples = shopFilters;
 const overlayClass = 'flex min-h-11 max-w-full flex-col items-center justify-center gap-3 px-3 py-3 text-[22px] font-semibold leading-tight text-white [text-shadow:0_2px_3px_rgba(0,0,0,1),0_0_12px_rgba(0,0,0,0.95),0_0_3px_rgba(255,255,255,0.5)] [&>svg]:shrink-0 [&>svg]:[filter:drop-shadow(0_2px_3px_rgba(0,0,0,0.95))_drop-shadow(0_0_5px_rgba(255,255,255,0.65))]';
 
-const arLogo = '/images/smara-ar-logo.png';
 const CameraExperience = lazy(() => import('./components/CameraExperience'));
 
 function ArFilterCard({ sample, onQr, number }: { sample: ArSample; onQr: (sample: ArSample) => void; number?: number }) {
@@ -106,17 +94,17 @@ function useWorkingAccess(enabled: boolean, accessPath = '/hiddenpage/access.jso
   return !enabled || allowed;
 }
 
-function CollectionCards() {
+function CollectionCards({ preview = false }: { preview?: boolean }) {
+  const cart = useCart();
   return (<ul aria-label="Collect filters" className="mx-auto mt-12 grid max-w-3xl grid-cols-1 gap-6 min-[480px]:grid-cols-2 md:grid-cols-3">
-          {collectionSamples.map(sample => <li key={sample.name} className="relative mx-auto w-full max-w-[22rem] [container-type:inline-size]">
+          {(preview ? collectionSamples.slice(0, 2) : collectionSamples).map(sample => <li key={sample.slug} className="mx-auto w-full max-w-[22rem] min-w-0"><div className="relative">
             <OptimizedImage src={sample.image} alt={sample.name} width={1080} height={1920} sizes="(min-width: 768px) 240px, (min-width: 480px) 50vw, calc(100vw - 48px)" className="block h-auto w-full rounded-2xl sm:rounded-3xl" />
-            {'showBrand' in sample && sample.showBrand && <div aria-label="SMARA" className="pointer-events-none absolute bottom-[3%] right-[5%] flex w-[16%] flex-col items-center gap-[1.8cqw] drop-shadow-[0_0_3px_rgba(255,255,255,0.6)]">
-              <img src={arLogo} alt="" width={76} height={144} className="block h-auto w-[42%]" />
-              <span className="text-[3.1cqw] font-normal leading-none tracking-[0.27em] text-white">SMARA</span>
-            </div>}
             <div className="absolute inset-0 grid place-items-center p-3">
               <CollectFilterButton slug={sample.slug} className={overlayClass} />
-            </div>
+            </div></div>
+            <h2 className="mt-4 text-lg font-medium text-ink">{sample.name}</h2>
+            <p className="mt-1 text-sm tabular-nums text-mute">{sample.number}</p>
+            <p className="mt-2 text-sm text-mute">{sample.free ? 'Exclusive free account gift' : cart.config?.products[sample.slug]?.prices[cart.currency]?.label ? `${cart.config.products[sample.slug].prices[cart.currency]?.label} · one-time purchase` : 'Price to be announced'}</p>
           </li>)}
         </ul>);
 }
@@ -124,8 +112,8 @@ function CollectionCards() {
 function BuyYourOwnPage() {
   return <div className="min-h-screen bg-white">
     <main className="mx-auto min-h-[60vh] max-w-5xl px-6 pb-24 pt-24 text-center md:pt-32">
-      <h1 className="display">Collect yours now!</h1>
-      <p className="lede mx-auto mt-8 max-w-2xl">Collect a SMARA filter of your own.</p>
+      <h1 className="display">Get Yours Now</h1>
+      <p className="lede mx-auto mt-8 max-w-2xl">Choose your art filters, add them to your cart, and keep your purchases in My filters. Sign in or create a free SMARA account before checkout.</p>
       <CollectionCards />
     </main>
     <Footer />
@@ -145,9 +133,10 @@ function ArExperiencePage({ working = false }: { working?: boolean }) {
       <h1 className="display">{working ? 'hidden: working filters' : 'Augmented Reality (AR) Experience'}</h1>
       {allowed ? <>
         <ul aria-label={working ? 'Working AR filters' : 'AR filter samples'} className={working ? 'mx-auto mt-10 grid max-w-xl grid-cols-1 gap-6 min-[480px]:grid-cols-2' : 'mx-auto mt-10 w-full max-w-[22rem] md:max-w-[15rem]'}>
-          {(working ? workingArSamples : publicArSamples).map((sample, index) => <ArFilterCard key={sample.slug} sample={sample} number={working ? 260001 + index : undefined} onQr={setQrSample} />)}
+          {(working ? workingArSamples : publicArSamples).map((sample, index) => <ArFilterCard key={sample.slug} sample={sample} number={working ? Number(workingArSamples[index].number) : undefined} onQr={setQrSample} />)}
         </ul>
-        {!working && <CollectionCards />}
+        {!working && <CollectionCards preview />}
+        {working && <section className="mx-auto mt-12 max-w-[22rem]" aria-labelledby="waterfall-artwork"><h2 id="waterfall-artwork" className="mb-4 text-lg font-medium text-ink">Waterfall and Kingfisher · artwork preview</h2><OptimizedImage src="/images/ar-waterfall-kingfisher.jpg" alt="Waterfall and Kingfisher artwork" width={1080} height={1920} className="h-auto w-full rounded-3xl" /><p className="mt-3 text-sm text-mute">Private artwork preview</p></section>}
       </> : <p role="status" className="mt-10">Owner access required. <a href="/hiddenpage/" className="underline">Sign in</a></p>}
       {qrSample && <FilterQrDialog name={qrSample.name} slug={qrSample.slug} onClose={() => setQrSample(null)} />}
     </main><Footer />
@@ -208,6 +197,7 @@ function App() {
   const cameraPage = ['/ar-camera', '/hiddenpage/camera', '/my-filters/camera'].includes(pathname.replace(/\/$/, ''));
   return (
     <AuthProvider>
+    <CartProvider>
     <div className="min-h-screen">
       <PageSeo />
       {!cameraPage && <Navigation />}
@@ -218,6 +208,7 @@ function App() {
         <Route path="/events" element={<EventsPage />} />
         <Route path="/ar-experience" element={<ArExperiencePage />} />
         <Route path="/buy-your-own" element={<BuyYourOwnPage />} />
+        <Route path="/cart" element={<CartPage />} />
         <Route path="/ar-camera" element={<StandaloneCameraPage />} />
         <Route path="/hiddenpage" element={<ArExperiencePage key="working" working />} />
         <Route path="/hiddenpage/camera" element={<StandaloneCameraPage key="working-camera" working />} />
@@ -230,6 +221,7 @@ function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </div>
+    </CartProvider>
     </AuthProvider>
   );
 }
