@@ -1,13 +1,31 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
-import { createWorkingFilterGate } from '../netlify/edge-functions/working-filters.js';
+import deployedGate, { createWorkingFilterGate } from '../netlify/edge-functions/working-filters.js';
 
 const password = 'test-only-password';
 const salt = 'test-salt';
 const gate = createWorkingFilterGate({ username: 'smara', salt, passwordHash: createHash('sha256').update(`smara-working-filters-v1:${salt}:${password}`).digest('hex') });
 const authorization = 'Basic ' + Buffer.from(`smara:${password}`).toString('base64');
 const run = (path, headers = {}, next = () => new Response('page')) => gate(new Request('https://smara.online' + path, { headers }), { next });
+
+test('temporary public filter access includes gallery, camera, checks and raw video, but keeps games locked', async () => {
+  for (const path of ['/hiddenpage/', '/hiddenpage/index.html', '/%68iddenpage/camera/index.html?filter=moonlit-mandala', '/hiddenpage/access.json', '/hiddenpage/media/waterfall-peace.mp4', '/hiddenpage/media/rainforest-mandala.mp4', '/images/ar-mandala-2g.mp4', '/images/ar-mandala-3b.mp4']) {
+    const response = await deployedGate(new Request('https://smara.online' + path), { next: () => new Response('page') });
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.get('WWW-Authenticate'), null);
+    assert.match(response.headers.get('X-Robots-Tag'), /noindex/);
+    assert.match(response.headers.get('Cache-Control'), /no-store/);
+    if (path.endsWith('access.json')) assert.deepEqual(await response.json(), { authorized: true });
+  }
+  for (const path of ['/gameproduction/', '/gameproduction/access.json', '/gameproduction/explorer.html']) {
+    const response = await deployedGate(new Request('https://smara.online' + path), { next: () => new Response('page') });
+    assert.equal(response.status, 401, path);
+  }
+  const range = await deployedGate(new Request('https://smara.online/hiddenpage/media/rainforest-mandala.mp4', { headers: { Range: 'bytes=0-3' } }), { next: () => new Response('data', { status: 206, headers: { 'Content-Range': 'bytes 0-3/100' } }) });
+  assert.equal(range.status, 206);
+  assert.equal(range.headers.get('Content-Range'), 'bytes 0-3/100');
+});
 
 test('public pages, beach camera and collection posters stay public', async () => {
   for (const path of ['/ar-experience/', '/ar-camera/?filter=tropical-mandala', '/images/ar-mandala-2g.jpg']) assert.equal((await run(path)).status, 200);
