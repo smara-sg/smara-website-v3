@@ -39,7 +39,7 @@ async function memberAllowed(request, slug) {
   });
   return service.allowed(token, slug);
 }
-export function createWorkingFilterGate(owner, allowMember = memberAllowed) {
+export function createWorkingFilterGate(owner, allowMember = memberAllowed, { hiddenFiltersPublic = false } = {}) {
   return async (request, context) => {
     const url = new URL(request.url);
     let path;
@@ -55,12 +55,14 @@ export function createWorkingFilterGate(owner, allowMember = memberAllowed) {
         : retiredSlugs.has(slug) ? '/ar-experience/' : null;
       if (destination) return new Response(null, { status: 302, headers: secureHeaders(new Headers({ Location: destination })) });
     }
-    const protectedPath = path === '/hiddenpage' || path.startsWith('/hiddenpage/')
-      || path === '/gameproduction' || path.startsWith('/gameproduction/')
+    const hiddenFilterPath = path === '/hiddenpage' || path.startsWith('/hiddenpage/')
       || /^\/images\/ar-mandala-(2g|3b)\.mp4$/.test(path);
+    const protectedPath = hiddenFilterPath
+      || path === '/gameproduction' || path.startsWith('/gameproduction/');
     if (!protectedPath) return context.next();
     const mediaSlug = shopFilters.find(filter => filter.video === path)?.slug ?? (path === '/hiddenpage/media/moonlit-mandala.mp4' ? 'moonlit-mandala' : path === '/hiddenpage/media/mountain-mandala.mp4' ? 'mountain-mandala' : null);
-    const ownerAccess = await authorized(request, owner);
+    const temporaryPublicAccess = hiddenFiltersPublic && hiddenFilterPath;
+    const ownerAccess = temporaryPublicAccess || await authorized(request, owner);
     const customerAccess = !ownerAccess && mediaSlug && await allowMember(request, mediaSlug);
     if (!customerAccess && !ownerAccess) {
       const headers = secureHeaders(new Headers({
@@ -80,7 +82,9 @@ export function createWorkingFilterGate(owner, allowMember = memberAllowed) {
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   };
 }
-export default createWorkingFilterGate(owner);
+// Temporary owner-requested access: gallery, camera and their videos are unlisted but public.
+// Set hiddenFiltersPublic back to false to restore the password gate.
+export default createWorkingFilterGate(owner, memberAllowed, { hiddenFiltersPublic: true });
 export const config = { path: '/*' };
 
 import { cookieToken, createMemberService } from '../lib/member-access.mjs';
