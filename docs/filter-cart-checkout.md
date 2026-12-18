@@ -8,7 +8,7 @@ Verified, signed Stripe webhook events re-fetch the session and complete line it
 
 ## Activation still required
 
-At inspection on 17 December the live shop reported `billingAvailable=false`; Netlify had no Stripe secret key, service-role key, webhook secret or configured product prices. Supabase was signed out. No live charge or real purchase fulfillment has been tested. Do not describe payments as active until the following are completed:
+At inspection on 17 December the live shop reported `billingAvailable=false`. On 18 December, the Stripe webhook was created and its signing secret saved in Netlify as a protected production-only value (see progress below). The Stripe API key, Supabase service-role key, database cart migration and product prices are still pending. No live charge or real purchase fulfillment has been tested. Do not describe payments as active until the following are completed:
 
 1. Sign in to the existing SMARA Supabase project `kphnffydjlszzzkildyg`. Apply `supabase/migrations/202612170001_filter_cart.sql` after the original account, gift and Stripe migrations. Run `supabase/tests/member-access.sql` and `supabase/tests/filter-cart.sql`; both roll back temporary test data.
 2. Obtain the owner's one-time SGD/USD amounts. Create separate non-recurring Stripe prices for each paid filter. Do not invent prices. Store their IDs in `STRIPE_FILTER_PRICE_IDS` as a JSON object mapping each paid filter slug to `{ "sgd": "price_...", "usd": "price_..." }`. The old `STRIPE_MOUNTAIN_PRICE_ID` and `STRIPE_MOUNTAIN_USD_PRICE_ID` still work as fallback values.
@@ -24,3 +24,12 @@ The member library and media entitlement allowlist now cover the nine shop filte
 TypeScript and production prerender build passed. Billing, authentication, catalog, QR and existing game/media tests passed. The original and new SQL migrations and rolled-back transaction checks also passed in a local PGlite PostgreSQL instance. Browser checks covered adding two items, cart badge, refresh persistence, SGD/USD selection, removal, sign-in return path and 390px layout. Local checks use no real payment, customer or live database records.
 
 References: https://docs.stripe.com/checkout/fulfillment and https://docs.stripe.com/api/checkout/sessions/create
+
+## Connection progress — 18 December 2026
+
+- Signed in to the existing Stripe account **SMARA Pte Ltd**, account `acct_1UfEwU0HeAXqRRFg`, live mode, API version `2026-11-18.endive`. The live product list was empty; no prices have been invented or created.
+- Created **SMARA art filter purchases**, destination `we_1Unua20HeAXqRRFgNwJ21dnZ`, at the existing SMARA webhook URL. It is **disabled** until setup and testing are complete. It listens for the four events listed above, using snapshot payloads from this account only.
+- Saved its signing secret directly from Stripe's reveal UI into Netlify `STRIPE_WEBHOOK_SECRET`, with **Contains secret values** enabled. Only the **Production** deploy context has a value; other contexts remain empty. Netlify's free plan scopes protected secrets to Builds, Functions and Runtime; post-processing is excluded. No secret was placed in code, logs, documentation, terminal output or the clipboard.
+- Prepared, but did **not** create, a restricted key named **SMARA website checkout (Netlify)** in the Stripe key wizard. Review shows seven permissions: Charges and Refunds (Read), Checkout Sessions (Write), Customer Portal (Write), Customers (Write), Payment Intents (Read), Prices (Read), Products (Read). All other permissions remain None. Final creation awaits the owner's approval. Store the eventual key in the production-only Netlify secret `STRIPE_SECRET_KEY` and keep checkout flags disabled until the remaining steps are verified.
+- Supabase is currently signed out. The GitHub-linked `smara-sg` / `hello@smara.online` account previously showed no organizations and no access to project `kphnffydjlszzzkildyg`; it was signed out so the owner can use the original Supabase login. No new project was created and the live database migration has not been applied.
+- Owner still needs to specify SGD/USD prices. Moonlit Mandala remains the confirmed-account welcome gift.
