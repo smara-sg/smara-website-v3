@@ -6,6 +6,18 @@ import { SESSION_COOKIE } from '../netlify/lib/member-access.mjs';
 
 const token = 'a-valid-session-token-for-tests';
 const stripeSigner = new Stripe('sk_test_placeholder');
+test('server database requests use modern secret keys only as apikey, with legacy JWT compatibility', async () => {
+  for (const modern of [true, false]) {
+    const databaseKey = modern ? 'sb_secret_test_only_placeholder' : 'legacy-service-role-placeholder';
+    const env = { SUPABASE_URL: 'https://example.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test', STRIPE_SECRET_KEY: 'sk_test_placeholder', STRIPE_BILLING_ENABLED: 'true', [modern ? 'SUPABASE_SECRET_KEY' : 'SUPABASE_SERVICE_ROLE_KEY']: databaseKey };
+    const calls = [];
+    const services = createBillingServices(env, async (url, options) => { calls.push({ url, options }); return new Response('[]'); });
+    assert.equal(services.configured, true);
+    await services.database('stripe_customers?select=customer_id');
+    assert.equal(calls[0].options.headers.apikey, databaseKey);
+    assert.equal(calls[0].options.headers.Authorization, modern ? undefined : `Bearer ${databaseKey}`);
+  }
+});
 test('billing stays inactive until explicitly enabled, even when credentials are present', () => {
   const env = { SUPABASE_URL: 'https://example.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test', SUPABASE_SERVICE_ROLE_KEY: 'server-test-placeholder', STRIPE_SECRET_KEY: 'sk_test_placeholder' };
   assert.equal(createBillingServices(env).configured, false);
