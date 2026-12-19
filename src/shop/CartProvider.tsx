@@ -50,6 +50,6 @@ export default function CartProvider({ children }: { children: ReactNode }) {
   }, [owner]);
   const add = useCallback((slug: string) => setCart(current => current.owner !== owner ? current : { ...current, items: cleanCart([...current.items, slug]) }), [owner]);
   const remove = useCallback((slugs: string[]) => setCart(current => current.owner !== owner ? current : { ...current, items: current.items.filter(slug => !slugs.includes(slug)) }), [owner]);
-  const setCurrency = (value: Currency) => { updateCurrency(value); try { localStorage.setItem('smara-cart-currency', value); } catch { /* Use in-memory selection. */ } };
+  const setCurrency = (value: Currency) => { const selected = cleanCurrency(value); updateCurrency(selected); try { localStorage.setItem('smara-cart-currency', selected); } catch { /* Use in-memory selection. */ } };
   return <CartContext.Provider value={{ items: cart.owner === owner ? cart.items : [], ready: !!owner && cart.owner === owner, currency, setCurrency, add, remove, config, configError, owned: owned.owner === owner ? owned.items : [] }}>{children}</CartContext.Provider>;
 }

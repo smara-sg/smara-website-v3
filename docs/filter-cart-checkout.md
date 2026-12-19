@@ -33,3 +33,28 @@ References: https://docs.stripe.com/checkout/fulfillment and https://docs.stripe
 - Prepared, but did **not** create, a restricted key named **SMARA website checkout (Netlify)** in the Stripe key wizard. Review shows seven permissions: Charges and Refunds (Read), Checkout Sessions (Write), Customer Portal (Write), Customers (Write), Payment Intents (Read), Prices (Read), Products (Read). All other permissions remain None. Final creation awaits the owner's approval. Store the eventual key in the production-only Netlify secret `STRIPE_SECRET_KEY` and keep checkout flags disabled until the remaining steps are verified.
 - Supabase is currently signed out. The GitHub-linked `smara-sg` / `hello@smara.online` account previously showed no organizations and no access to project `kphnffydjlszzzkildyg`; it was signed out so the owner can use the original Supabase login. No new project was created and the live database migration has not been applied.
 - Owner still needs to specify SGD/USD prices. Moonlit Mandala remains the confirmed-account welcome gift.
+
+## Owner decisions and setup — 19 December 2026
+
+The owner confirmed **S$59.90 per paid filter, one-time, SGD only**. Moonlit Mandala stays free. Eight live Stripe products and prices were created and read back through Stripe's price API: all are active, `one_time`, currency `sgd`, and amount `5990` minor units. No payment was taken. No waterfall product was created.
+
+| Filter | Product | SGD price |
+| --- | --- | --- |
+| Mountain Mandala · 260002 | `prod_VpsuhNbjvj6yfX` | `price_1UoD8X0HeAXqRRFg7DQz1uYK` |
+| Tropical Mandala · 260003 | `prod_VpsvXAgIKLiNah` | `price_1UoD9Y0HeAXqRRFgcz4VCZEz` |
+| Rainforest Mandala · 260004 | `prod_Vpsvfh82JUBxgE` | `price_1UoD9g0HeAXqRRFggjISGyAM` |
+| Beach Doorway · 260005 | `prod_Vpsvz7nSqZLDYZ` | `price_1UoD9j0HeAXqRRFgI9u1I0eJ` |
+| Mountain Mist · 260006 | `prod_VpsvIA7l5zTZQs` | `price_1UoD9r0HeAXqRRFgMsv1x6sq` |
+| Sun and Sea · 260007 | `prod_VpsvCQj4sIFk9V` | `price_1UoD9u0HeAXqRRFgrariF4LK` |
+| Dancing Lights · 260009 | `prod_VpsvOMd60Z9Y4T` | `price_1UoDA20HeAXqRRFgwvxNZFZR` |
+| Snow Cones · 260010 | `prod_VpsvbAs3HulHmo` | `price_1UoDA50HeAXqRRFgOIxZLUcf` |
+
+Saved this slug-to-SGD-price mapping to Netlify `STRIPE_FILTER_PRICE_IDS`, **production context only**, and verified the saved variable. The checkout flag is still false; the Stripe API key and account-database configuration are still required. The UI offers only SGD and normalizes a previously saved USD cart to SGD.
+
+The owner chose a **fresh Supabase project** under the accessible SMARA account and accepted that existing members may need to register again. Created the **SMARA** organization on the **Free** plan, organization reference `gkofgemmwzqtsotinprj`. Prepared a project named **SMARA Members and Shop**, region **Southeast Asia (Singapore)**, Data API enabled, automatic RLS enabled, automatic API grants disabled. The owner must enter/generate the new database password and submit the project form; the project itself has **not** been created yet. GitHub repository integration is optional and was not enabled.
+
+Keep the original production Supabase configuration and current customer accounts intact until the replacement database has all five migrations, tested RLS, confirmed-email welcome gifts, custom SMTP and Google sign-in configured. Do not switch the existing Google provider flag to a new project without working credentials and an updated OAuth callback. Do not copy the old project reference into the new project's configuration. No new database credential has been entered or saved by the agent.
+
+The owner temporarily opened `/hiddenpage/` on 18 December. The edge gate now automatically overrides that temporary public preview when **either** `STRIPE_CHECKOUT_ENABLED` or `STRIPE_CART_ENABLED` becomes true. Owner tools then require the owner password; member video access requires a verified purchase or welcome grant. This prevents the temporary preview from bypassing paid access when checkout opens. The current preview remains open while checkout is disabled.
+
+Live review on 19 December confirmed nine shop cards (eight paid plus the free gift), no waterfall in the shop, functional add/remove cart and badge, and a signed-in member library containing Moonlit Mandala. Cleared the test cart item after review. The checkout/media safeguard and existing catalog/auth/billing checks passed (39 tests); TypeScript and client/SSR/prerender production builds passed. Stripe test payments, new-project provisioning and cutover remain pending.

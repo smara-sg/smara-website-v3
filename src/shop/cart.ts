@@ -5,4 +5,5 @@ export function cleanCart(value: unknown): string[] {
   return [...new Set(value.filter((slug): slug is string => typeof slug === 'string' && allowed.has(slug)))];
 }
 export type Currency = 'sgd' | 'usd';
-export function cleanCurrency(value: unknown): Currency { return value === 'usd' ? 'usd' : 'sgd'; }
+export const sellingCurrencies: Currency[] = ['sgd'];
+export function cleanCurrency(value: unknown): Currency { return sellingCurrencies.find(currency => currency === value) ?? 'sgd'; }

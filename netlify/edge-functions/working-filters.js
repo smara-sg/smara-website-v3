@@ -39,7 +39,10 @@ async function memberAllowed(request, slug) {
   });
   return service.allowed(token, slug);
 }
-export function createWorkingFilterGate(owner, allowMember = memberAllowed, { hiddenFiltersPublic = false } = {}) {
+export function createWorkingFilterGate(owner, allowMember = memberAllowed, {
+  hiddenFiltersPublic = false,
+  checkoutEnabled = () => ['STRIPE_CHECKOUT_ENABLED', 'STRIPE_CART_ENABLED'].some(key => globalThis.Netlify?.env?.get(key) === 'true'),
+} = {}) {
   return async (request, context) => {
     const url = new URL(request.url);
     let path;
@@ -61,7 +64,7 @@ export function createWorkingFilterGate(owner, allowMember = memberAllowed, { hi
       || path === '/gameproduction' || path.startsWith('/gameproduction/');
     if (!protectedPath) return context.next();
     const mediaSlug = shopFilters.find(filter => filter.video === path)?.slug ?? (path === '/hiddenpage/media/moonlit-mandala.mp4' ? 'moonlit-mandala' : path === '/hiddenpage/media/mountain-mandala.mp4' ? 'mountain-mandala' : null);
-    const temporaryPublicAccess = hiddenFiltersPublic && hiddenFilterPath;
+    const temporaryPublicAccess = hiddenFiltersPublic && !checkoutEnabled() && hiddenFilterPath;
     const ownerAccess = temporaryPublicAccess || await authorized(request, owner);
     const customerAccess = !ownerAccess && mediaSlug && await allowMember(request, mediaSlug);
     if (!customerAccess && !ownerAccess) {
@@ -82,8 +85,9 @@ export function createWorkingFilterGate(owner, allowMember = memberAllowed, { hi
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   };
 }
-// Temporary owner-requested access: gallery, camera and their videos are unlisted but public.
-// Set hiddenFiltersPublic back to false to restore the password gate.
+// Owner-requested previews stay public only while checkout is disabled.
+// Enabling either checkout flag restores owner/member checks automatically.
+// Set hiddenFiltersPublic back to false to restore protection before sales open.
 export default createWorkingFilterGate(owner, memberAllowed, { hiddenFiltersPublic: true });
 export const config = { path: '/*' };
 

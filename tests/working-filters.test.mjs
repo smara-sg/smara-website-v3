@@ -9,6 +9,23 @@ const gate = createWorkingFilterGate({ username: 'smara', salt, passwordHash: cr
 const authorization = 'Basic ' + Buffer.from(`smara:${password}`).toString('base64');
 const run = (path, headers = {}, next = () => new Response('page')) => gate(new Request('https://smara.online' + path, { headers }), { next });
 
+test('opening checkout overrides public previews and verifies each purchased video', async () => {
+  let checkoutOpen = false;
+  const salesGate = createWorkingFilterGate({ username: 'owner', salt: 'test', passwordHash: '00'.repeat(32) }, async (_request, slug) => slug === 'mountain-mandala', {
+    hiddenFiltersPublic: true,
+    checkoutEnabled: () => checkoutOpen,
+  });
+  const request = path => salesGate(new Request('https://smara.online' + path), { next: () => new Response('page') });
+  assert.equal((await request('/hiddenpage/')).status, 200);
+  checkoutOpen = true;
+  for (const path of ['/hiddenpage/', '/hiddenpage/access.json', '/hiddenpage/camera/?filter=mountain-mandala', '/hiddenpage/media/rainforest-mandala.mp4', '/hiddenpage/media/waterfall-peace.mp4', '/images/ar-mandala-2g.mp4']) {
+    assert.equal((await request(path)).status, 401, path);
+  }
+  assert.equal((await request('/images/ar-mandala-3b.mp4')).status, 200);
+  assert.equal((await request('/hiddenpage/media/mountain-mandala.mp4')).status, 200);
+  assert.equal((await request('/ar-experience/')).status, 200);
+});
+
 test('temporary public filter access includes gallery, camera, checks and raw video, but keeps games locked', async () => {
   for (const path of ['/hiddenpage/', '/hiddenpage/index.html', '/%68iddenpage/camera/index.html?filter=moonlit-mandala', '/hiddenpage/access.json', '/hiddenpage/media/waterfall-peace.mp4', '/hiddenpage/media/rainforest-mandala.mp4', '/images/ar-mandala-2g.mp4', '/images/ar-mandala-3b.mp4']) {
     const response = await deployedGate(new Request('https://smara.online' + path), { next: () => new Response('page') });
