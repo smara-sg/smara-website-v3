@@ -83,3 +83,27 @@ New billing code accepts `SUPABASE_SECRET_KEY` (preferred) with `SUPABASE_SERVIC
 - **Mailbox:** the owner signed into **hello@smara.online** at **IONOS Webmail**. Browser access worked and Stripe's verification messages were located, but this is not a permanent email-tool connection. Gmail's connector account is **hkagoh@gmail.com**; Outlook's connector account is **hkagoh@live.com**. No SMARA confirmation email was found in the IONOS search for `noreply@smara.online`; none has yet been deliberately sent from the replacement project. Keep auth links and verification tokens out of source, logs and chat.
 
 Reference: https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys
+
+
+### Follow-up verification: Stripe storage and real email delivery
+
+The owner saved `STRIPE_SECRET_KEY` with Contains secret values enabled and **Production only**. Its initially displayed suffix differed from Stripe, so the owner corrected the entry. Verified Netlify's stored masked value now ends **bNFZ**, matching the refreshed Stripe key list. All other contexts remain empty. No full Stripe credential was read, printed or stored by the agent. This verifies the identity of the saved value, not successful API authentication; checkout is still disabled.
+
+To test the replacement without changing production, prepared a temporary local browser account checker at `http://localhost:4173/auth-check/`, bound only to `127.0.0.1`, using the installed Supabase browser SDK and the replacement public publishable key. Added that exact callback to the new project's redirect allowlist; the existing production URLs were preserved. This temporary redirect must be removed after the check. The local server is in `work/account-smoke-20261222` outside the deployed source and contains no service-role or Stripe secrets.
+
+The checker requested a confirmation email for **hello@smara.online** through the new Supabase project; the API returned no error. IONOS Inbox then received **SMARA — Confirm your email address**, shown at 12:07 AM. This is real delivery from the replacement SMTP setup. The email account is not confirmed yet; its PKCE verification should be retried after the pending Google flow completes because the subsequent Google flow uses the same browser test storage. No password was created or changed.
+
+Google OAuth for **verytallartguy@gmail.com** reached Google's **Verify it's you** page and requested a phone prompt on the owner's Galaxy S25 Ultra. Owner phone approval is pending. Do not treat this as an end-to-end sign-in pass. The live site still uses the old Supabase project, and Stripe checkout flags and the webhook remain disabled.
+
+
+### Latest readiness checks before checkout activation
+
+The isolated browser check passed real Google sign-in for **verytallartguy@gmail.com** and email sign-in for **hello@smara.online**. Both were confirmed accounts and could read only their active **Moonlit Mandala** `welcome-gift` through the authenticated browser SDK under RLS. The initially pending Google phone prompt was completed by the owner. Email confirmation and a subsequent fresh sign-in link were delivered through Resend to IONOS; a normal browser navigation to the latest Supabase sign-in link completed the PKCE session. No account password was created or changed.
+
+Verified and corrected the protected Netlify **STRIPE_SECRET_KEY** so its masked suffix matches Stripe's active replacement (**bNFZ**). Saved the new project's existing default secret directly from the owner's Supabase UI to a protected **SUPABASE_SECRET_KEY**, Production only; its value never went to source, chat, clipboard or local files. The previous staging variables remain preserved.
+
+Saved production-only public configuration overrides for the replacement URL and publishable key. Preview/development values were preserved. Current intended production flags: **STRIPE_BILLING_ENABLED=true**, **STRIPE_CHECKOUT_ENABLED=false**, **STRIPE_CART_ENABLED=false**, **AUTH_GOOGLE_ENABLED=true**, **AUTH_FACEBOOK_ENABLED=false**, **AUTH_IDENTITY_LINKING_ENABLED=false**. Manual linking remains unavailable until separately verified on the replacement. Actual live deployment/cutover validation is the next step; do not claim the website is already using the replacement from a saved settings form alone.
+
+Updated `shop-config.mjs` to perform read-only price verification whenever billing services are configured, even while checkout stays disabled. This allows live API-key and price checks without opening purchases. Unverified prices remain hidden, server keys and price IDs stay private, and the independent checkout flags still block purchase creation. **23 catalog and billing checks passed**, including price verification with both purchase flags false and hiding prices when Stripe rejects the read.
+
+The Stripe webhook remains disabled. No real or test charge has been made, no purchase/session has been created, and paid purchase delivery is not yet verified end to end. The temporary localhost redirect and local test server still need cleanup after deployment validation.

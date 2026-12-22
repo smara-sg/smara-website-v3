@@ -6,7 +6,8 @@ export function createShopConfigHandler(services) {
     const catalog = priceCatalog(services.env);
     const products = Object.fromEntries(shopFilters.map(filter => [filter.slug, { prices: {} }]));
     const checkoutAvailable = services.configured && services.env.STRIPE_CHECKOUT_ENABLED === 'true' && services.env.STRIPE_CART_ENABLED === 'true';
-    if (checkoutAvailable) await Promise.all(Object.entries(catalog).flatMap(([slug, currencies]) => Object.entries(currencies).map(async ([currency, id]) => {
+    // Price verification is read-only and can run before checkout is opened.
+    if (services.configured) await Promise.all(Object.entries(catalog).flatMap(([slug, currencies]) => Object.entries(currencies).map(async ([currency, id]) => {
       try {
         const price = await services.stripe.prices.retrieve(id);
         if (price.active && !price.recurring && Number.isSafeInteger(price.unit_amount) && price.unit_amount > 0 && price.currency === currency) products[slug].prices[currency] = { amount: price.unit_amount, label: new Intl.NumberFormat('en-SG', { style: 'currency', currency, currencyDisplay: 'code' }).format(price.unit_amount / 100) };

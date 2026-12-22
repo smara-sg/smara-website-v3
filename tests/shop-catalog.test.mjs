@@ -34,3 +34,14 @@ test('public shop config exposes verified labels and minor amounts without serve
  services.configured=false;
  assert.equal(JSON.parse((await createShopConfigHandler(services)()).body).checkoutAvailable,false);
 });
+test('prices can be verified while purchases stay disabled, and failed verification hides them',async()=>{
+ const services={configured:true,env:{STRIPE_CHECKOUT_ENABLED:'false',STRIPE_CART_ENABLED:'false',STRIPE_MOUNTAIN_PRICE_ID:'price_mountain'},stripe:{prices:{retrieve:async()=>({active:true,currency:'sgd',unit_amount:5990})}}};
+ const config=JSON.parse((await createShopConfigHandler(services)()).body);
+ assert.equal(config.checkoutAvailable,false);
+ assert.deepEqual(config.products['mountain-mandala'].prices.sgd,{amount:5990,label:'SGD 59.90'});
+ assert.deepEqual(config.products['moonlit-mandala'].prices,{});
+ services.stripe.prices.retrieve=async()=>{throw new Error('Invalid API key')};
+ const unavailable=JSON.parse((await createShopConfigHandler(services)()).body);
+ assert.equal(unavailable.checkoutAvailable,false);
+ assert.deepEqual(unavailable.products['mountain-mandala'].prices,{});
+});
