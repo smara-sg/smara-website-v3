@@ -41,10 +41,19 @@ h1{font-size:clamp(40px,12vw,64px);letter-spacing:3px;font-style:italic;text-sha
 .how .go{background:rgba(30,180,80,.6)} .how .stop{background:rgba(220,40,40,.6)}
 .big-btn{padding:16px 46px;font-size:20px;font-weight:800;letter-spacing:3px;border:2px solid #ff8a3a;border-radius:999px;background:rgba(255,110,58,.3);color:#fff;cursor:pointer;font-family:inherit}
 .big-btn:active{transform:scale(.95)}
-.colors{display:flex;gap:12px;margin-bottom:20px;align-items:center}
+.colors{display:flex;gap:12px;margin-bottom:16px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:340px}
 .colors .dot{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.35);cursor:pointer;padding:0}
 .colors .dot.sel{border-color:#fff;transform:scale(1.18);box-shadow:0 0 14px rgba(255,255,255,.7)}
 .keys-hint{margin-top:16px;color:rgba(255,255,255,.75);font-size:13px;letter-spacing:1px}
+.menu-row{display:flex;gap:12px;align-items:center;margin-bottom:16px;flex-wrap:wrap;justify-content:center}
+.menu-btn{padding:11px 20px;font-size:15px;font-weight:800;letter-spacing:1px;border:2px solid rgba(255,255,255,.55);border-radius:999px;background:rgba(10,5,35,.55);color:#fff;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:9px}
+.menu-btn:active{transform:scale(.95)}
+.menu-btn .swatch{width:20px;height:20px;border-radius:50%;border:2px solid #fff}
+.laps{display:flex;gap:8px;align-items:center}
+.laps .lab{font-size:12px;letter-spacing:2px;color:#ffd9a0;font-weight:800}
+.laps button{width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(10,5,35,.55);color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
+.laps button.sel{background:#ff6e3a;border-color:#fff;transform:scale(1.12)}
+.colors.hide{display:none}
 .stats{display:grid;grid-template-columns:auto auto;gap:7px 26px;margin-bottom:24px;font-family:ui-monospace,Menlo,monospace;font-size:16px}
 .stats .l{color:#ffbe5a;text-align:right;letter-spacing:1px;text-transform:uppercase;font-size:12px;align-self:center}
 #count{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);z-index:36;font-size:120px;font-weight:800;font-style:italic;text-shadow:0 0 30px #ff6e3a;display:none;pointer-events:none}
@@ -59,7 +68,7 @@ h1{font-size:clamp(40px,12vw,64px);letter-spacing:3px;font-style:italic;text-sha
   </button>
   <div id="hud">
     <div class="hud-box" id="lapBox"><div class="l">Lap</div><div class="v" id="lapVal">1/3</div><div class="l" style="margin-top:4px">Time</div><div class="v" id="timeVal">0:00.0</div></div>
-    <div class="hud-box" id="posBox"><div class="l">Pos</div><div class="v" id="posVal">4/4</div></div>
+    <div class="hud-box" id="posBox"><div class="l">Position</div><div class="v" id="posVal">4/4</div></div>
     <div id="bend">BEND — BRAKE!</div>
     <div id="speedo"><div class="n" id="speedVal">0</div><div class="u">KM/H</div></div>
   </div>
@@ -68,13 +77,17 @@ h1{font-size:clamp(40px,12vw,64px);letter-spacing:3px;font-style:italic;text-sha
   <div id="count"></div>
   <div class="overlay" id="menu">
     <h1>TAMIYA<br>4WD</h1>
-    <p class="tag">Mini 4WD · auto-steer · 3 laps</p>
+    <p class="tag">Mini 4WD · auto-steer · 3–6 laps</p>
     <div class="how">
       <span class="k go">▲</span><span>Hold to accelerate (or ↑ key)</span>
       <span class="k stop">▼</span><span>Hold to brake (or ↓ key)</span>
       <span class="k">↷</span><span>Track steers for you.<br>Too fast in a bend = fly off!</span>
     </div>
-    <div class="colors" id="colorPick" aria-label="Choose your car colour"></div>
+    <div class="menu-row">
+      <button class="menu-btn" id="colorBtn"><span class="swatch" id="colorSwatch"></span>CAR COLOUR</button>
+      <div class="laps" id="lapPick"><span class="lab">LAPS</span></div>
+    </div>
+    <div class="colors hide" id="colorPick" aria-label="Choose your car colour"></div>
     <button class="big-btn" id="startBtn">START</button>
     <p class="keys-hint">Laptop: hold ↑ go · ↓ brake · Enter start</p>
   </div>
@@ -130,7 +143,8 @@ $('muteBtn').addEventListener('click',()=>{muted=!muted;$('muteBtn').textContent
 // Track: list of segments, projected pseudo-3D. Car stays in the slot (auto-steer).
 const SEG=200,ROAD_W=1900,DRAW=170,CAM_H=1050,FOV=104;
 const camDepth=1/Math.tan(FOV/2*Math.PI/180),playerZOff=CAM_H*camDepth;
-const MAX=SEG*58,ACCEL=MAX/3.6,BRAKE=-MAX*1.15,COAST=-MAX/6,LAPS=3,KMH=240;
+const MAX=SEG*58,ACCEL=MAX/3.6,BRAKE=-MAX*1.15,COAST=-MAX/6,KMH=240;
+let LAPS=3;
 const segments=[];let trackLen=0;
 const lastY=()=>segments.length?segments[segments.length-1].p2.y:0;
 function addSeg(curve,y){
@@ -177,9 +191,19 @@ CAR_COLORS.slice(0,8).forEach(col=>{
   const b=document.createElement('button');
   b.className='dot'+(col===playerColor?' sel':'');b.style.background=col;
   b.setAttribute('aria-label','Car colour '+col);
-  b.addEventListener('click',()=>{playerColor=col;
+  b.addEventListener('click',()=>{playerColor=col;$('colorSwatch').style.background=col;
     document.querySelectorAll('#colorPick .dot').forEach(d=>d.classList.toggle('sel',d===b));});
   $('colorPick').appendChild(b);
+});
+$('colorSwatch').style.background=playerColor;
+$('colorBtn').addEventListener('click',()=>$('colorPick').classList.toggle('hide'));
+[3,4,5,6].forEach(n=>{
+  const b=document.createElement('button');
+  b.textContent=n;b.className=n===LAPS?'sel':'';
+  b.setAttribute('aria-label',n+' laps');
+  b.addEventListener('click',()=>{LAPS=n;
+    document.querySelectorAll('#lapPick button').forEach(d=>d.classList.toggle('sel',d===b));});
+  $('lapPick').appendChild(b);
 });
 // Rivals: 3 cars, one per lane, steady pace, player auto-changes lane to pass.
 const LANES=[-0.66,0,0.66];
@@ -187,14 +211,14 @@ let rivals=[];
 function spawnRivals(){
   const cols=CAR_COLORS.filter(col=>col!==playerColor).sort(()=>Math.random()-0.5);
   rivals=[
-    {x:LANES[0],z:trackLen*0.10,base:0.54,color:cols[0],lap:0,phase:0},
-    {x:LANES[2],z:trackLen*0.20,base:0.59,color:cols[1],lap:0,phase:2},
-    {x:LANES[1],z:trackLen*0.32,base:0.615,color:cols[2],lap:0,phase:4},
+    {x:LANES[0],z:SEG*22,base:0.54,color:cols[0],lap:0,phase:0,speed:0},
+    {x:LANES[2],z:SEG*34,base:0.59,color:cols[1],lap:0,phase:2,speed:0},
+    {x:LANES[1],z:SEG*48,base:0.615,color:cols[2],lap:0,phase:4,speed:0},
   ];
 }
 
 // State
-let state='menu',speed=0,playerZ=0,lane=0,lap=1,raceTime=0,lapStart=0,bestLap=Infinity,topSpeed=0,position=4,crashT=0,crashDir=1,shake=0;
+let state='menu',speed=0,playerZ=0,lane=0,lap=1,raceTime=0,lapStart=0,bestLap=Infinity,topSpeed=0,position=4,crashT=0,crashDir=1,respawnT=0,shake=0;
 const held={gas:false,brake:false};
 function bindPedal(el,key){
   const on=e=>{e.preventDefault();held[key]=true;el.classList.add('held');try{el.setPointerCapture(e.pointerId);}catch(_){}};
@@ -232,14 +256,16 @@ function update(dt){
   if(state!=='racing')return;
   raceTime+=dt;
   const seg=segAt(playerZ+playerZOff);
+  if(respawnT>0)respawnT-=dt;
   if(crashT>0){
     crashT-=dt;speed=Math.max(speed-MAX*dt,MAX*0.12);shake=Math.max(shake-dt*2,0);
+    if(crashT<=0){respawnT=1.0;speed=MAX*0.18;} // back on track, blinking, can drive
   }else{
     if(held.gas)speed=Math.min(speed+ACCEL*dt,MAX);
     else if(held.brake)speed=Math.max(speed+BRAKE*dt,0);
     else speed=Math.max(speed+COAST*dt,MAX*0.22); // slot car keeps rolling
     const safe=safeSpeed(seg.curve);
-    if(Math.abs(seg.curve)>1.6&&speed>safe*1.28){crashT=1.8;crashDir=seg.curve>0?-1:1;shake=1;} // fly out of the track
+    if(respawnT<=0&&Math.abs(seg.curve)>1.6&&speed>safe*1.28){crashT=1.9;crashDir=seg.curve>0?-1:1;shake=1;} // fly out of the track
     else if(Math.abs(seg.curve)>1.6&&speed>safe){speed-=MAX*0.55*dt;shake=Math.min(shake+dt*3,.45);} // scrubbing wall
     else shake=Math.max(shake-dt*2,0);
   }
@@ -261,7 +287,9 @@ function update(dt){
     if(lap>LAPS)return finish();
   }
   for(const r of rivals){
-    r.speed=MAX*r.base*(1+Math.sin(raceTime*0.35+r.phase)*0.05);
+    const rSeg=segAt(r.z+playerZOff);
+    const target=Math.min(MAX*r.base*(1+Math.sin(raceTime*0.35+r.phase)*0.05),safeSpeed(rSeg.curve)*1.02);
+    r.speed+=Math.max(-MAX*dt,Math.min(MAX*0.5*dt,target-r.speed));
     r.z+=r.speed*dt;
     while(r.z>=trackLen){r.z-=trackLen;r.lap++;}
   }
@@ -271,6 +299,7 @@ function update(dt){
   const up=upcomingCurve();
   const bend=$('bend');
   if(crashT>0){bend.textContent='💥 FLEW INTO THE GRASS!';bend.classList.add('show');}
+  else if(respawnT>0){bend.textContent='↩ BACK ON TRACK — GO!';bend.classList.add('show');}
   else if(up.curve>2.6&&speed>safeSpeed(up.curve)*0.98){
     bend.textContent=(up.dir>0?'BEND ▶':'◀ BEND')+' — BRAKE!';bend.classList.add('show');
   }else bend.classList.remove('show');
@@ -432,29 +461,30 @@ function render(){
       const t=(r.z%SEG)/SEG;
       const sx=s.p1.sx+(s.p2.sx-s.p1.sx)*t+r.x*(s.p1.sw+(s.p2.sw-s.p1.sw)*t);
       const sy=s.p1.sy+(s.p2.sy-s.p1.sy)*t,sw=s.p1.sw+(s.p2.sw-s.p1.sw)*t;
-      if(sw*0.62>5)drawCar(sx,sy,sw*0.62,r.color,false,0,0);
+      if(sw*0.434>4)drawCar(sx,sy,sw*0.434,r.color,false,0,0);
     }
   }
   const seg=segAt(playerZ+playerZOff);
   const lean=crashT>0?0:-seg.curve*0.035*(speed/MAX);
   const bob=Math.sin(raceTime*20)*(speed/MAX)*2;
   const shx=shake&&crashT<=0?(Math.random()-.5)*shake*14:0,shy=shake&&crashT<=0?(Math.random()-.5)*shake*8:0;
-  let pScale=Math.min(W*0.56,250),carX=W/2+shx,carY=H*0.82+bob+shy,spin=0;
-  if(crashT>0){ // launched over the side wall, lands in the grass, then put back
-    const p=1-crashT/1.8;
-    const out=p<0.78?1-Math.pow(1-p/0.78,2):1-(p-0.78)/0.22; // fly out, marshal returns it
-    carX=W/2+crashDir*out*W*0.44;
-    carY=H*0.82-Math.sin(Math.min(p/0.78,1)*Math.PI)*H*0.2+out*H*0.05;
-    spin=crashDir*Math.min(p/0.78,1)*2.6;
-    pScale*=1-out*0.25;
-    if(p>0.45&&p<0.85){ // grass/dirt kicked up on landing
+  let pScale=Math.min(W*0.56,250)*0.7,carX=W/2+shx,carY=H*0.82+bob+shy,spin=0;
+  if(crashT>0){ // launched over the wall, through the grass, right out of the game screen
+    const p=1-crashT/1.9;
+    const out=Math.min(p/0.62,1); // keeps flying until fully off-screen, stays out briefly
+    carX=W/2+crashDir*out*out*W*0.95;
+    carY=H*0.82-Math.sin(Math.min(p/0.62,1)*Math.PI*0.72)*H*0.26+out*H*0.12;
+    spin=crashDir*out*4.2;
+    pScale*=1-out*0.35;
+    if(p>0.3&&p<0.62){ // grass/dirt kicked up while crossing the grass
       for(let i=0;i<14;i++){
         ctx.fillStyle=i%2?'#2e8f47':'#8a6a3b';
         ctx.fillRect(carX+(Math.random()-.5)*pScale*1.3,carY-Math.random()*pScale*0.35,4,4);
       }
     }
   }
-  drawCar(carX,carY,pScale,playerColor,true,lean,spin);
+  const blinkOff=respawnT>0&&Math.floor((1-respawnT)*10)%2===1; // 5 quick blinks
+  if(!blinkOff)drawCar(carX,carY,pScale,playerColor,true,lean,spin);
   if(shake>0.25&&crashT<=0){ // wall sparks
     ctx.fillStyle='#ffd84d';
     for(let i=0;i<8;i++)ctx.fillRect(W/2+(Math.random()-.5)*pScale*1.2,H*0.82-Math.random()*30,3,3);
@@ -470,7 +500,7 @@ requestAnimationFrame(loop);
 
 async function startRace(){
   startAudio();if(audio&&audio.state==='suspended')audio.resume();
-  speed=0;playerZ=0;lane=0;lap=1;raceTime=0;lapStart=0;bestLap=Infinity;topSpeed=0;position=4;crashT=0;crashDir=1;shake=0;
+  speed=0;playerZ=0;lane=0;lap=1;raceTime=0;lapStart=0;bestLap=Infinity;topSpeed=0;position=4;crashT=0;crashDir=1;respawnT=0;shake=0;
   spawnRivals();
   $('menu').classList.add('hide');$('over').classList.add('hide');
   state='countdown';
