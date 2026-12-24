@@ -7,7 +7,7 @@ const app = fs.readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 test('TAMIYA 4WD is portrait, two pedals only, no steering', () => {
   assert.match(html, /<title>TAMIYA 4WD<\/title>/);
   assert.match(html, /id="gasBtn"/);
-  assert.match(html, /id="brakeBtn"/);
+  assert.doesNotMatch(html, /id="brakeBtn"/); assert.match(html,/pauseBtn/); assert.match(html,/QUIT TO MENU/);
   assert.match(html, /▲/);
   assert.match(html, /▼/);
   assert.doesNotMatch(html, /ArrowLeft|ArrowRight/);
@@ -32,7 +32,7 @@ test('auto-steer slot track: bend speed limit and fly-off crash', () => {
 
 test('laptop up/down keys, grey 3-lane track, colours, fly into grass', () => {
   assert.match(html, /ArrowUp/);
-  assert.match(html, /ArrowDown/);
+  assert.doesNotMatch(html, /ArrowDown/);
   assert.match(html, /Enter/);
   assert.match(html, /#8e8e93|#9c9ca1/); // grey track floor
   assert.match(html, /LANES=\[-0\.8,-0\.4,0,0\.4,0\.8\]/); // 5 lanes
@@ -72,7 +72,7 @@ test('5 lanes, Fully Cowled models, brake warning, smooth walls', () => {
   assert.match(html, /COSMOSONIC/);
   assert.match(html, /CYCLONE MAGNUM/);
   assert.match(html, /randomly cycled/);
-  assert.match(html, /TOO FAST — BRAKE/);
+  assert.match(html, /TOO FAST — RELEASE/);
   assert.match(html, /drawSmoothWalls/);
   assert.match(html, /one car per lane, player centre/);
 });
