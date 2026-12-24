@@ -9,7 +9,7 @@ test('TAMIYA 4WD is portrait, two pedals only, no steering', () => {
   assert.match(html, /id="gasBtn"/);
   assert.doesNotMatch(html, /id="brakeBtn"/); assert.match(html,/pauseBtn/); assert.match(html,/QUIT TO MENU/);
   assert.match(html, /▲/);
-  assert.match(html, /▼/);
+  assert.doesNotMatch(html, /▼/);
   assert.doesNotMatch(html, /ArrowLeft|ArrowRight/);
   assert.match(html, /viewport-fit=cover/);
 });
