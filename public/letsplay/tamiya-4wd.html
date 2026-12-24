@@ -674,7 +674,7 @@ function render(){
       const t=(r.z%SEG)/SEG;
       const sx=s.p1.sx+(s.p2.sx-s.p1.sx)*t+r.x*(s.p1.sw+(s.p2.sw-s.p1.sw)*t);
       const sy=s.p1.sy+(s.p2.sy-s.p1.sy)*t,sw=s.p1.sw+(s.p2.sw-s.p1.sw)*t;
-      if(sw*0.26>4)drawCar(sx,sy,sw*0.26,r.color,false,0,0,r.model);
+      if(sw*0.19>4)drawCar(sx,sy,sw*0.19,r.color,false,0,0,r.model);
     }
   }
   drawSmoothWalls(visible);
@@ -682,7 +682,7 @@ function render(){
   const lean=crashT>0?0:-seg.curve*0.035*(speed/MAX);
   const bob=Math.sin(raceTime*20)*(speed/MAX)*2;
   const shx=shake&&crashT<=0?(Math.random()-.5)*shake*14:0,shy=shake&&crashT<=0?(Math.random()-.5)*shake*8:0;
-  let pScale=Math.min(W*0.30,145),carX=W/2+shx,carY=H*0.82+bob+shy,spin=0;
+  let pScale=Math.min(W*0.19,95), // shrunk to fit within lane wallscarX=W/2+shx,carY=H*0.82+bob+shy,spin=0;
   if(crashT>0){ // launched over the wall, through the grass, right out of the game screen
     const p=1-crashT/1.9;
     const out=Math.min(p/0.62,1); // keeps flying until fully off-screen, stays out briefly
