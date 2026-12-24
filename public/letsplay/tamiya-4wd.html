@@ -175,7 +175,7 @@ function startAudio(){
 $('muteBtn').addEventListener('click',()=>{muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊';});
 
 // Track: list of segments, projected pseudo-3D. Car stays in the slot (auto-steer).
-const SEG=200,ROAD_W=1350,DRAW=170,CAM_H=1250,FOV=96; // narrower track, higher camera: no near clipping
+const SEG=200,ROAD_W=950,DRAW=170,CAM_H=1400,FOV=92; // narrower track, higher camera: no near clipping
 const camDepth=1/Math.tan(FOV/2*Math.PI/180),playerZOff=CAM_H*camDepth;
 const MAX=SEG*58,ACCEL=MAX/3.6,BRAKE=-MAX*1.15,COAST=-MAX/3.2,KMH=240;
 let LAPS=3;
@@ -394,7 +394,7 @@ function finish(){
 function project(p,camX,camY,camZ){
   p.cz=p.z-camZ;p.cy=p.y-camY;
   p.sc=camDepth/Math.max(p.cz,1);
-  const projW=Math.max(W,H*0.78); // portrait: road fills the width
+  const projW=Math.max(W*0.92,H*0.60); // portrait: road fills the width
   p.sx=W/2+(p.sc*(0-camX)*projW/2);
   p.sy=H*0.44-(p.sc*p.cy*H/2);
   p.sw=p.sc*ROAD_W*projW/2;
@@ -505,8 +505,8 @@ function drawSeg(s){
   if(true){ // walls continuous to bottom, size-capped: no clipping cut-off
   // Divider walls between lanes
   for(const o of[-0.6,-0.2,0.2,0.6]){
-    const w1=Math.min(18,Math.max(1.5,p1.sw*0.05)),w2=Math.min(18,Math.max(1.5,p2.sw*0.05));
-    const h1=Math.min(H*0.08,p1.sw*0.10),h2=Math.min(H*0.08,p2.sw*0.10); // capped: no camera clipping
+    const w1=Math.min(11,Math.max(1.5,p1.sw*0.04)),w2=Math.min(11,Math.max(1.5,p2.sw*0.04));
+    const h1=Math.min(H*0.05,p1.sw*0.08),h2=Math.min(H*0.05,p2.sw*0.08); // capped: no camera clipping
     poly([p1.sx+o*p1.sw-w1,p1.sy,p1.sx+o*p1.sw+w1,p1.sy,p2.sx+o*p2.sw+w2,p2.sy,p2.sx+o*p2.sw-w2,p2.sy],'#6d6d72');
     poly([p1.sx+o*p1.sw-w1,p1.sy-h1,p1.sx+o*p1.sw+w1,p1.sy-h1,p2.sx+o*p2.sw+w2,p2.sy-h2,p2.sx+o*p2.sw-w2,p2.sy-h2],'#f4f4f6');
     poly([p1.sx+o*p1.sw+w1,p1.sy,p1.sx+o*p1.sw+w1,p1.sy-h1,p2.sx+o*p2.sw+w2,p2.sy-h2,p2.sx+o*p2.sw+w2,p2.sy],'#3f3f46');
@@ -514,8 +514,8 @@ function drawSeg(s){
   }
   // Side walls: dark inner face, red/white top cap like the real circuit
   for(const side of[-1,1]){
-    const w1=Math.min(28,Math.max(2,p1.sw*0.15)),w2=Math.min(28,Math.max(2,p2.sw*0.15));
-    const h1=Math.min(H*0.12,p1.sw*0.17),h2=Math.min(H*0.12,p2.sw*0.17);
+    const w1=Math.min(17,Math.max(2,p1.sw*0.12)),w2=Math.min(17,Math.max(2,p2.sw*0.12));
+    const h1=Math.min(H*0.08,p1.sw*0.14),h2=Math.min(H*0.08,p2.sw*0.14);
     const ex1=p1.sx+side*p1.sw,ex2=p2.sx+side*p2.sw;
     poly([ex1,p1.sy,ex1+side*w1,p1.sy,ex2+side*w2,p2.sy,ex2,p2.sy],'#5b5b61');
     poly([ex1,p1.sy-h1,ex1+side*w1,p1.sy-h1,ex2+side*w2,p2.sy-h2,ex2,p2.sy-h2],s.wall);
@@ -728,7 +728,7 @@ function render(){
   const lean=crashT>0?0:-seg.curve*0.085*(speed/MAX); // body roll tilt into bends
   const bob=Math.sin(raceTime*20)*(speed/MAX)*2;
   const shx=shake&&crashT<=0?(Math.random()-.5)*shake*14:0,shy=shake&&crashT<=0?(Math.random()-.5)*shake*8:0;
-  let pScale=Math.min(W*0.30,190),carX=W/2+shx,carY=H*0.82+bob+shy,spin=0; // shrunk to fit within lane walls
+  let pScale=Math.min(W*0.24,150),carX=W/2+shx,carY=H*0.82+bob+shy,spin=0; // shrunk to fit within lane walls
   if(crashT>0){ // launched over the wall, through the grass, right out of the game screen
     const p=1-crashT/1.9;
     const out=Math.min(p/0.62,1); // keeps flying until fully off-screen, stays out briefly
