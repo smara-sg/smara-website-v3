@@ -35,7 +35,7 @@ test('laptop up/down keys, grey 3-lane track, colours, fly into grass', () => {
   assert.match(html, /ArrowDown/);
   assert.match(html, /Enter/);
   assert.match(html, /#8e8e93|#9c9ca1/); // grey track floor
-  assert.match(html, /LANES=\[-0\.66,0,0\.66\]/); // 3 lanes
+  assert.match(html, /LANES=\[-0\.8,-0\.4,0,0\.4,0\.8\]/); // 5 lanes
   assert.match(html, /Divider walls/);
   assert.match(html, /Side walls/);
   assert.match(html, /CAR_COLORS/);
@@ -66,4 +66,13 @@ test('walls drawn far-to-near, Punggol background: sky, birds, skyline, HDB, tre
   assert.match(html, /Birds crossing the sky/);
   assert.match(html, /Puffy clouds/);
   assert.match(html, /waterway/);
+});
+
+test('5 lanes, Fully Cowled models, brake warning, smooth walls', () => {
+  assert.match(html, /COSMOSONIC/);
+  assert.match(html, /CYCLONE MAGNUM/);
+  assert.match(html, /randomly cycled/);
+  assert.match(html, /TOO FAST — BRAKE/);
+  assert.match(html, /drawSmoothWalls/);
+  assert.match(html, /one car per lane, player centre/);
 });
