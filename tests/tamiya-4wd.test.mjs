@@ -57,3 +57,13 @@ test('fly further, respawn blink, colour button, 70% car, laps 3-6, rivals drive
   assert.match(html, /Position/);
   assert.match(html, /safeSpeed\(rSeg\.curve\)/);
 });
+
+test('walls drawn far-to-near, Punggol background: sky, birds, skyline, HDB, trees', () => {
+  assert.match(html, /far-to-near: walls stay visible/);
+  assert.match(html, /drawHDB/);
+  assert.match(html, /drawLamp/);
+  assert.match(html, /City skyline along the horizon/);
+  assert.match(html, /Birds crossing the sky/);
+  assert.match(html, /Puffy clouds/);
+  assert.match(html, /waterway/);
+});

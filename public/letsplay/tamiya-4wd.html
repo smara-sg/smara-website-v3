@@ -176,8 +176,11 @@ function buildTrack(){
   addRoad(18,40,18,2.8,0);    // right bend home
   segments[40].finish=true;
   trackLen=segments.length*SEG;
-  for(let i=14;i<segments.length;i+=7){
-    segments[i].sprites.push({side:(i%14<7?-1:1)*(2.1+((i*37)%10)/18),tree:i%21<14});
+  const kinds=['tree','hdb','tree','lamp','hdb','tree'];
+  for(let i=10;i<segments.length;i+=6){
+    const side=(Math.floor(i/6)%2?-1:1);
+    segments[i].sprites.push({side:side*(2.15+((i*37)%10)/16),kind:kinds[Math.floor(i/6)%kinds.length],seed:i});
+    if(i%18===10)segments[i].sprites.push({side:-side*2.6,kind:'tree',seed:i+3});
   }
 }
 buildTrack();
@@ -333,17 +336,52 @@ function project(p,camX,camY,camZ){
 }
 function poly(pts,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);ctx.closePath();ctx.fill();}
 function renderSky(){
-  const g=ctx.createLinearGradient(0,0,0,H*0.5);
-  g.addColorStop(0,'#2a1a6e');g.addColorStop(.55,'#a03a8f');g.addColorStop(1,'#ff8a4a');
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,H*0.5);
-  const sx=W*0.74,sy=H*0.30,sr=Math.min(W,H)*0.11;
-  const sg=ctx.createRadialGradient(sx,sy,0,sx,sy,sr*2.2);
-  sg.addColorStop(0,'rgba(255,235,170,.95)');sg.addColorStop(.45,'rgba(255,170,80,.55)');sg.addColorStop(1,'rgba(255,110,50,0)');
-  ctx.fillStyle=sg;ctx.fillRect(sx-sr*2.2,sy-sr*2.2,sr*4.4,sr*4.4);
-  ctx.fillStyle='#ffeeb8';ctx.beginPath();ctx.arc(sx,sy,sr,0,6.283);ctx.fill();
-  ctx.fillStyle='#3a2560'; // distant blocks
-  const bw=W/7;
-  for(let i=0;i<7;i++){const bh=H*(0.05+((i*53)%10)/160);ctx.fillRect(i*bw,H*0.44-bh,bw-4,bh);}
+  const t=performance.now()/1000;
+  const g=ctx.createLinearGradient(0,0,0,H*0.46);
+  g.addColorStop(0,'#1e7fe0');g.addColorStop(.6,'#4db2f2');g.addColorStop(1,'#bfe8ff');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H*0.46);
+  // Sun
+  ctx.fillStyle='rgba(255,246,190,.95)';
+  ctx.beginPath();ctx.arc(W*0.82,H*0.1,Math.min(W,H)*0.045,0,6.283);ctx.fill();
+  // Puffy clouds drifting
+  ctx.fillStyle='rgba(255,255,255,.95)';
+  for(let i=0;i<6;i++){
+    const cx=((i*0.23+t*0.006)%1.25-0.12)*W,cy=H*(0.05+(i%3)*0.055),cr=W*(0.07+(i%2)*0.03);
+    ctx.beginPath();
+    ctx.ellipse(cx,cy,cr,cr*0.42,0,0,6.283);
+    ctx.ellipse(cx-cr*0.55,cy+cr*0.12,cr*0.62,cr*0.34,0,0,6.283);
+    ctx.ellipse(cx+cr*0.55,cy+cr*0.1,cr*0.66,cr*0.36,0,0,6.283);
+    ctx.ellipse(cx,cy-cr*0.3,cr*0.55,cr*0.4,0,0,6.283);
+    ctx.fill();
+  }
+  // Birds crossing the sky
+  ctx.strokeStyle='rgba(30,50,80,.85)';ctx.lineWidth=Math.max(1.5,W*0.004);ctx.lineCap='round';
+  for(let i=0;i<5;i++){
+    const bx=((i*0.31+t*(0.014+i*0.002))%1.2-0.1)*W,by=H*(0.12+(i%3)*0.05)+Math.sin(t*2+i)*4;
+    const flap=Math.sin(t*9+i*1.7)*W*0.012,bs=W*0.022;
+    ctx.beginPath();
+    ctx.moveTo(bx-bs,by-flap);ctx.quadraticCurveTo(bx-bs*0.4,by+bs*0.35,bx,by);
+    ctx.quadraticCurveTo(bx+bs*0.4,by+bs*0.35,bx+bs,by-flap);
+    ctx.stroke();
+  }
+  // City skyline along the horizon (towers + HDB slabs)
+  const horizon=H*0.44;
+  for(let i=0;i<16;i++){
+    const bw=W/15,bx=i*bw-bw*0.25,bh=H*(0.045+(((i*67)%13)/13)*0.085);
+    ctx.fillStyle=i%3?'#7fa8c9':'#93b8d4';
+    ctx.fillRect(bx,horizon-bh,bw*0.82,bh);
+    ctx.fillStyle='rgba(255,255,255,.55)';
+    for(let wy=0;wy<Math.floor(bh/9);wy++)for(let wx=0;wx<3;wx++)
+      if((i+wy+wx)%2)ctx.fillRect(bx+3+wx*bw*0.24,horizon-bh+4+wy*9,3,4);
+  }
+  // Punggol waterway strip + far bank trees
+  ctx.fillStyle='#2e9fd8';ctx.fillRect(0,horizon,W,H*0.018);
+  ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(0,horizon+H*0.006,W,2);
+  ctx.fillStyle='#2c7a3f';
+  for(let i=0;i<22;i++){
+    const tx=(i/21)*W,tr=W*0.028*(0.7+((i*41)%10)/18);
+    ctx.beginPath();ctx.ellipse(tx,horizon+H*0.02,tr,tr*0.62,0,0,6.283);ctx.fill();
+  }
 }
 function drawSeg(s){
   const p1=s.p1,p2=s.p2;
@@ -359,19 +397,20 @@ function drawSeg(s){
   // Divider walls between lanes (raised grey strips with light top)
   for(const o of[-1/3,1/3]){
     const w1=Math.max(1.5,p1.sw*0.05),w2=Math.max(1.5,p2.sw*0.05);
-    const h1=p1.sw*0.075,h2=p2.sw*0.075;
+    const h1=p1.sw*0.13,h2=p2.sw*0.13;
     poly([p1.sx+o*p1.sw-w1,p1.sy,p1.sx+o*p1.sw+w1,p1.sy,p2.sx+o*p2.sw+w2,p2.sy,p2.sx+o*p2.sw-w2,p2.sy],'#6d6d72');
-    poly([p1.sx+o*p1.sw-w1,p1.sy-h1,p1.sx+o*p1.sw+w1,p1.sy-h1,p2.sx+o*p2.sw+w2,p2.sy-h2,p2.sx+o*p2.sw-w2,p2.sy-h2],'#c7c7cb');
-    poly([p1.sx+o*p1.sw+w1,p1.sy,p1.sx+o*p1.sw+w1,p1.sy-h1,p2.sx+o*p2.sw+w2,p2.sy-h2,p2.sx+o*p2.sw+w2,p2.sy],'#55555b');
+    poly([p1.sx+o*p1.sw-w1,p1.sy-h1,p1.sx+o*p1.sw+w1,p1.sy-h1,p2.sx+o*p2.sw+w2,p2.sy-h2,p2.sx+o*p2.sw-w2,p2.sy-h2],'#f4f4f6');
+    poly([p1.sx+o*p1.sw+w1,p1.sy,p1.sx+o*p1.sw+w1,p1.sy-h1,p2.sx+o*p2.sw+w2,p2.sy-h2,p2.sx+o*p2.sw+w2,p2.sy],'#3f3f46');
+    poly([p1.sx+o*p1.sw-w1,p1.sy,p1.sx+o*p1.sw-w1,p1.sy-h1,p2.sx+o*p2.sw-w2,p2.sy-h2,p2.sx+o*p2.sw-w2,p2.sy],'#8b8b92');
   }
   // Side walls: dark inner face, red/white top cap like the real circuit
   for(const side of[-1,1]){
-    const w1=Math.max(2,p1.sw*0.11),w2=Math.max(2,p2.sw*0.11);
-    const h1=p1.sw*0.17,h2=p2.sw*0.17;
+    const w1=Math.max(2,p1.sw*0.15),w2=Math.max(2,p2.sw*0.15);
+    const h1=p1.sw*0.24,h2=p2.sw*0.24;
     const ex1=p1.sx+side*p1.sw,ex2=p2.sx+side*p2.sw;
     poly([ex1,p1.sy,ex1+side*w1,p1.sy,ex2+side*w2,p2.sy,ex2,p2.sy],'#5b5b61');
     poly([ex1,p1.sy-h1,ex1+side*w1,p1.sy-h1,ex2+side*w2,p2.sy-h2,ex2,p2.sy-h2],s.wall);
-    poly([ex1,p1.sy,ex1,p1.sy-h1,ex2,p2.sy-h2,ex2,p2.sy],'#7a7a80');
+    poly([ex1,p1.sy,ex1,p1.sy-h1,ex2,p2.sy-h2,ex2,p2.sy],'#d9d9de');
   }
   if(s.finish){const cells=12;
     for(let i=0;i<cells;i++){
@@ -428,6 +467,27 @@ function drawCar(cx,baseY,scale,color,player,lean,spin){
   if(player){ctx.fillStyle='#ffd84d';ctx.beginPath();ctx.arc(0,-h*.3,w*.05,0,6.283);ctx.fill();}
   ctx.restore();
 }
+function drawHDB(sx,sy,scale,seed){
+  const w=scale*1.7,h=scale*2.7,x=sx-w/2,y=sy-h;
+  const bands=['#e88ca0','#7fb6d9','#f2c14e','#8fd0a8','#c9a0dc'];
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(sx,sy,w*0.55,scale*0.14,0,0,6.283);ctx.fill();
+  ctx.fillStyle='#f3ead9';ctx.fillRect(x,y,w,h);                 // block body
+  ctx.fillStyle=bands[seed%bands.length];ctx.fillRect(x,y,w,h*0.16); // coloured top band
+  ctx.fillRect(x,y+h*0.52,w,h*0.07);
+  ctx.fillStyle='#5a4632';ctx.fillRect(x-w*0.04,y-scale*0.1,w*1.08,scale*0.12); // roof slab
+  ctx.fillStyle='#33506e';                                       // windows
+  const cols=5,rows=9;
+  for(let r=0;r<rows;r++)for(let col=0;col<cols;col++){
+    if((seed+r*3+col)%4===0)continue;
+    ctx.fillRect(x+w*(0.08+col*0.18),y+h*(0.22+r*0.082),w*0.11,h*0.05);
+  }
+  ctx.fillStyle='#2c7a3f';ctx.fillRect(x-w*0.06,sy-scale*0.16,w*1.12,scale*0.16); // shrubs
+}
+function drawLamp(sx,sy,scale){
+  ctx.strokeStyle='#3c4a55';ctx.lineWidth=Math.max(2,scale*0.07);
+  ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx,sy-scale*1.9);ctx.lineTo(sx+scale*0.42,sy-scale*1.98);ctx.stroke();
+  ctx.fillStyle='#fff3b0';ctx.beginPath();ctx.ellipse(sx+scale*0.46,sy-scale*1.96,scale*0.17,scale*0.1,0,0,6.283);ctx.fill();
+}
 function drawTree(sx,sy,scale){
   ctx.fillStyle='#5a3a22';ctx.fillRect(sx-scale*.05,sy-scale*.7,scale*.1,scale*.7);
   ctx.fillStyle='#14632f';ctx.beginPath();ctx.ellipse(sx,sy-scale*.95,scale*.55,scale*.6,0,0,6.283);ctx.fill();
@@ -442,6 +502,7 @@ function render(){
   for(const r of rivals)segAt(r.z).cars.push(r);
   let maxY=H,x=0,dx=-(base.curve*basePct);
   const camX=lane*ROAD_W*0.55;
+  const visible=[];
   for(let n=0;n<DRAW;n++){
     const s=segments[(base.index+n)%segments.length];
     const looped=s.index<base.index,camZ=playerZ-(looped?trackLen:0);
@@ -449,13 +510,18 @@ function render(){
     project(s.p2,camX-x-dx,playerY+CAM_H,camZ);
     x+=dx;dx+=s.curve;
     if(s.p1.cz<=camDepth||s.p2.sy>=maxY)continue;
-    drawSeg(s);maxY=s.p2.sy;
+    visible.push(s);maxY=s.p2.sy;
   }
+  for(let i=visible.length-1;i>=0;i--)drawSeg(visible[i]); // far-to-near: walls stay visible
   for(let n=DRAW-1;n>=0;n--){
     const s=segments[(base.index+n)%segments.length];
     for(const sp of s.sprites){
       const sx=s.p1.sx+sp.side*s.p1.sw,sc=s.p1.sc*ROAD_W*0.16;
-      if(sc>2&&s.p1.sy<H&&sp.tree)drawTree(sx,s.p1.sy,sc);
+      if(sc>2&&s.p1.sy<H+sc*3){
+        if(sp.kind==='hdb')drawHDB(sx,s.p1.sy,sc,sp.seed);
+        else if(sp.kind==='lamp')drawLamp(sx,s.p1.sy,sc);
+        else drawTree(sx,s.p1.sy,sc);
+      }
     }
     for(const r of s.cars){
       const t=(r.z%SEG)/SEG;
