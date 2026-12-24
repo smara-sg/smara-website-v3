@@ -539,7 +539,7 @@ function shade(hex,amt){
   return 'rgb('+r+','+g+','+b+')';
 }
 function drawCar(cx,baseY,scale,color,player,lean,spin,model){
-  const w=scale,h=scale*0.88; // taller body: visible 3D top deck
+  const w=scale,h=scale*0.60; // lower, flatter: actual Mini 4WD shape
   ctx.save();ctx.translate(cx,baseY+(player?carBounce:0));ctx.rotate(lean*0.45+spin+(player?carPitch*0.5:0)); // rigid 3D model: tilt only, no warp
   // Shadow
   ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(0,0,w*.58,h*.15,0,0,6.283);ctx.fill();
