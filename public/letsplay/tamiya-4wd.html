@@ -494,7 +494,7 @@ function drawCentreWalls(visible){
 function drawSeg(s){
   const p1=s.p1,p2=s.p2;
   // Grass outside the track
-  ctx.fillStyle=s.ground;ctx.fillRect(0,p2.sy,W,p1.sy-p2.sy);
+  ctx.fillStyle=s.ground;ctx.fillRect(0,p2.sy-1,W,p1.sy-p2.sy+2);
   // Grey mini 4WD track floor
   poly([p1.sx-p1.sw,p1.sy,p1.sx+p1.sw,p1.sy,p2.sx+p2.sw,p2.sy,p2.sx-p2.sw,p2.sy],s.track);
   if(true){ // walls continuous to bottom, size-capped: no clipping cut-off
@@ -518,7 +518,6 @@ function drawSeg(s){
   }
   } // end walls
   // Track floor panel seam + centre sheen
-  poly([p1.sx-p1.sw,p1.sy,p1.sx+p1.sw,p1.sy,p2.sx+p2.sw,p2.sy,p2.sx-p2.sw,p2.sy],'rgba(255,255,255,.05)');
   if(s.finish){const cells=12;
     for(let i=0;i<cells;i++){
       const a=p1.sx-p1.sw+2*p1.sw*i/cells,b=p1.sx-p1.sw+2*p1.sw*(i+1)/cells;
