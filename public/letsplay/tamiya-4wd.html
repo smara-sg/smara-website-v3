@@ -219,7 +219,7 @@ function buildTrack(){
 }
 buildTrack();
 const segAt=z=>segments[Math.floor(z/SEG)%segments.length];
-const safeSpeed=curve=>MAX*(1-Math.min(Math.abs(curve),5.2)*0.115);
+const safeSpeed=curve=>MAX*(1-Math.min(Math.abs(curve),5.2)*0.065); // higher bend speed
 
 // Car colours: player picks in menu, rivals get other colours each race.
 const CAR_COLORS=['#2456d6','#e33224','#f5f5f5','#ffd84d','#18b26b','#ff7ab0','#8a4dff','#ff8030','#19c2c2','#22242a'];
@@ -277,6 +277,7 @@ function spawnRivals(){
 }
 
 // State
+let carPitch=0,carBounce=0;
 let state='menu',speed=0,playerZ=0,lane=0,lap=1,raceTime=0,lapStart=0,bestLap=Infinity,topSpeed=0,position=5,crashT=0,crashDir=1,respawnT=0,shake=0;
 const held={gas:false,brake:false};
 function bindPedal(el,key){
@@ -321,11 +322,13 @@ function update(dt){
     if(held.gas)speed=Math.min(speed+ACCEL*dt,MAX); // hold to accelerate
     else speed=Math.max(speed+COAST*dt,0); // release: slows right down to 0
     const safe=safeSpeed(seg.curve);
-    if(respawnT<=0&&Math.abs(seg.curve)>1.6&&speed>safe*1.28){crashT=1.9;crashDir=seg.curve>0?-1:1;shake=1;} // fly out of the track
+    if(respawnT<=0&&Math.abs(seg.curve)>1.6&&speed>safe*1.75){crashT=1.9;crashDir=seg.curve>0?-1:1;shake=1;} // fly out of the track
     else if(Math.abs(seg.curve)>1.6&&speed>safe){speed-=MAX*0.55*dt;shake=Math.min(shake+dt*3,.45);} // scrubbing wall
     else shake=Math.max(shake-dt*2,0);
   }
   topSpeed=Math.max(topSpeed,speed);
+  carPitch+=(((held.gas?-0.06:0.045)*(speed/MAX))-carPitch)*Math.min(1,dt*6); // nose up on accel, dive on release
+  carBounce=Math.sin(raceTime*28)*(speed/MAX)*2.2; // suspension bounce
 
   // Auto lane: shift aside to pass a rival just ahead, else centre slot.
   let targetLane=0; // home lane is centre; rivals never use it
@@ -364,7 +367,7 @@ function update(dt){
   const bend=$('bend');
   if(crashT>0){bend.textContent='💥 FLEW INTO THE GRASS!';bend.classList.add('show');}
   else if(respawnT>0){bend.textContent='↩ BACK ON TRACK — GO!';bend.classList.add('show');}
-  else if(up.curve>2.6&&speed>safeSpeed(up.curve)*1.18){
+  else if(up.curve>2.6&&speed>safeSpeed(up.curve)*1.55){
     // only warn when speed is near fly-off threshold: crash likely without braking
     bend.textContent='⚠ TOO FAST — RELEASE!';bend.classList.add('show');
   }else bend.classList.remove('show');
@@ -452,12 +455,12 @@ function drawSmoothWalls(visible){ // shrunk to fit within lane walls
   const strip=(off,hFrac,wFrac,color)=>{
     ctx.fillStyle=color;ctx.beginPath();
     let started=false;
-    for(let i=visible.length-1;i>=0;i--){const s=visible[i];if(s.p2.sy>=H*0.62)continue;
+    for(let i=visible.length-1;i>=0;i--){const s=visible[i];if(s.p2.sy>=H*0.52)continue;
       const x=s.p2.sx+off*s.p2.sw,y=s.p2.sy-Math.min(H*0.20,s.p2.sw*hFrac);
       const ww=Math.min(34,s.p2.sw*wFrac);
       if(!started){ctx.moveTo(x-ww,y);started=true;}else ctx.lineTo(x-ww,y);
     }
-    for(let i=0;i<visible.length;i++){const s=visible[i];if(s.p1.sy>=H*0.68)continue;
+    for(let i=0;i<visible.length;i++){const s=visible[i];if(s.p1.sy>=H*0.58)continue;
       ctx.lineTo(s.p1.sx+off*s.p1.sw+Math.min(34,s.p1.sw*wFrac),s.p1.sy-Math.min(H*0.20,s.p1.sw*hFrac));
     }
     ctx.closePath();ctx.fill();
@@ -499,11 +502,11 @@ function drawSeg(s){
     const g1=Math.max(1,p1.sw*0.012),g2=Math.max(1,p2.sw*0.012);
     poly([p1.sx+o*p1.sw-g1,p1.sy,p1.sx+o*p1.sw+g1,p1.sy,p2.sx+o*p2.sw+g2,p2.sy,p2.sx+o*p2.sw-g2,p2.sy],'rgba(60,60,66,.35)');
   }
-  if(p2.sy<H*0.62){ // walls stop before camera: no clipped wedges
+  if(p2.sy<H*0.52){ // walls stop before camera: no clipped wedges
   // Divider walls between lanes
   for(const o of[-0.6,-0.2,0.2,0.6]){
-    const w1=Math.min(30,Math.max(1.5,p1.sw*0.05)),w2=Math.min(30,Math.max(1.5,p2.sw*0.05));
-    const h1=Math.min(H*0.14,p1.sw*0.10),h2=Math.min(H*0.14,p2.sw*0.10); // capped: no camera clipping
+    const w1=Math.min(18,Math.max(1.5,p1.sw*0.05)),w2=Math.min(18,Math.max(1.5,p2.sw*0.05));
+    const h1=Math.min(H*0.08,p1.sw*0.10),h2=Math.min(H*0.08,p2.sw*0.10); // capped: no camera clipping
     poly([p1.sx+o*p1.sw-w1,p1.sy,p1.sx+o*p1.sw+w1,p1.sy,p2.sx+o*p2.sw+w2,p2.sy,p2.sx+o*p2.sw-w2,p2.sy],'#6d6d72');
     poly([p1.sx+o*p1.sw-w1,p1.sy-h1,p1.sx+o*p1.sw+w1,p1.sy-h1,p2.sx+o*p2.sw+w2,p2.sy-h2,p2.sx+o*p2.sw-w2,p2.sy-h2],'#f4f4f6');
     poly([p1.sx+o*p1.sw+w1,p1.sy,p1.sx+o*p1.sw+w1,p1.sy-h1,p2.sx+o*p2.sw+w2,p2.sy-h2,p2.sx+o*p2.sw+w2,p2.sy],'#3f3f46');
@@ -511,8 +514,8 @@ function drawSeg(s){
   }
   // Side walls: dark inner face, red/white top cap like the real circuit
   for(const side of[-1,1]){
-    const w1=Math.min(46,Math.max(2,p1.sw*0.15)),w2=Math.min(46,Math.max(2,p2.sw*0.15));
-    const h1=Math.min(H*0.20,p1.sw*0.17),h2=Math.min(H*0.20,p2.sw*0.17);
+    const w1=Math.min(28,Math.max(2,p1.sw*0.15)),w2=Math.min(28,Math.max(2,p2.sw*0.15));
+    const h1=Math.min(H*0.12,p1.sw*0.17),h2=Math.min(H*0.12,p2.sw*0.17);
     const ex1=p1.sx+side*p1.sw,ex2=p2.sx+side*p2.sw;
     poly([ex1,p1.sy,ex1+side*w1,p1.sy,ex2+side*w2,p2.sy,ex2,p2.sy],'#5b5b61');
     poly([ex1,p1.sy-h1,ex1+side*w1,p1.sy-h1,ex2+side*w2,p2.sy-h2,ex2,p2.sy-h2],s.wall);
@@ -537,7 +540,7 @@ function shade(hex,amt){
 }
 function drawCar(cx,baseY,scale,color,player,lean,spin,model){
   const w=scale,h=scale*0.88; // taller body: visible 3D top deck
-  ctx.save();ctx.translate(cx,baseY);ctx.rotate(lean+spin);ctx.transform(1,0,lean*0.9,1,0,0); // 3D tilt/skew
+  ctx.save();ctx.translate(cx,baseY+(player?carBounce:0));ctx.rotate(lean+spin+(player?carPitch:0));ctx.transform(1+(player?Math.abs(carPitch)*0.5:0),0,lean*1.2,1,0,0); // reactive 3D: roll+pitch+yaw
   // Shadow
   ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(0,0,w*.58,h*.15,0,0,6.283);ctx.fill();
   // Front bumper + guide rollers (blue discs on stays)
