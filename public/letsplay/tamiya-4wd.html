@@ -33,7 +33,7 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
 .pedal{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));z-index:30;width:96px;height:96px;border-radius:50%;border:3px solid rgba(255,255,255,.55);color:#fff;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;touch-action:none;backdrop-filter:blur(3px)}
 .pedal .arrow{font-size:38px;line-height:1;font-weight:800}
 .pedal .word{font-size:11px;font-weight:800;letter-spacing:2px}
-#pauseBtn{position:absolute;top:64px;right:14px;z-index:40;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(10,16,40,.55);color:#fff;font-size:15px;display:none;cursor:pointer}
+#pauseBtn{position:absolute;top:64px;left:14px;z-index:40;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(10,16,40,.55);color:#fff;font-size:15px;display:none;cursor:pointer}
 body.racing #pauseBtn{display:block}
 #pauseMenu .big-btn{margin:8px 0;min-width:240px}
 #gasBtn{right:18px;background:rgba(30,180,80,.55)}
@@ -613,7 +613,7 @@ function drawCar(cx,baseY,scale,color,player,lean,spin,model){
   ctx.fillStyle=model?model.accent:'#fff';ctx.fillRect(-ww/2,-h*1.10,ww,h*.07);
   ctx.fillStyle=shade(color,80);ctx.fillRect(-ww/2,-h*1.16,ww,h*.06); // wing top face
   ctx.fillStyle=shade(color,-60); // wing endplates
-  ctx.fillRect(-ww/2-w*.04,-h*1.3,w*.06,h*.34);ctx.fillRect(ww/2-w*.02,-h*1.3,w*.06,h*.34);
+  ctx.fillRect(-ww/2-w*.04,-h*1.16,w*.06,h*.24);ctx.fillRect(ww/2-w*.02,-h*1.16,w*.06,h*.24);
   if(model&&model.fin){ctx.fillStyle=shade(color,-30);ctx.beginPath();ctx.moveTo(-w*.05,-h*.8);ctx.lineTo(w*.05,-h*.8);ctx.lineTo(0,-h*1.18);ctx.closePath();ctx.fill();}
   if(player){ctx.fillStyle='#ffd84d';ctx.beginPath();ctx.arc(0,-h*.3,w*.05,0,6.283);ctx.fill();}
   ctx.restore();
