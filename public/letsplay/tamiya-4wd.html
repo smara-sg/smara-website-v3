@@ -36,17 +36,17 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
 #brakeBtn{left:18px;background:rgba(220,40,40,.55)}
 #gasBtn{right:18px;background:rgba(30,180,80,.55)}
 .pedal.held{transform:scale(.93);filter:brightness(1.5)}
-.overlay{position:absolute;inset:0;z-index:35;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:28px 20px;overflow-y:auto;background:radial-gradient(ellipse at 50% 30%,rgba(255,110,58,.35),rgba(10,5,35,.9) 78%)}
+.overlay{position:absolute;inset:0;z-index:35;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px 20px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,rgba(255,110,58,.35),rgba(10,5,35,.9) 78%)}
 #hud,.pedal{display:none}
 body.racing #hud{display:block}
 body.racing .pedal{display:flex}
-.menu-section{width:min(92vw,380px);margin-bottom:14px;padding:14px 16px;border:1px solid rgba(255,255,255,.28);border-radius:18px;background:rgba(8,18,40,.62)}
+.menu-section{width:min(92vw,380px);margin-bottom:10px;padding:10px 14px;border:1px solid rgba(255,255,255,.28);border-radius:18px;background:rgba(8,18,40,.62)}
 .menu-section .sec-lab{font-size:12px;letter-spacing:3px;font-weight:900;color:#ffd84d;margin-bottom:10px;font-family:'Courier New',monospace}
 .menu-section .menu-row,.menu-section .colors{margin-bottom:0}
 .overlay.hide{display:none}
-h1{font-size:clamp(40px,12vw,64px);letter-spacing:3px;font-style:italic;font-family:'Courier New',monospace;font-weight:900;text-shadow:3px 3px 0 #b81f1f,6px 6px 0 rgba(16,35,63,.85);line-height:1.05}
+h1{font-size:clamp(34px,10vw,52px);letter-spacing:3px;font-style:italic;font-family:'Courier New',monospace;font-weight:900;text-shadow:3px 3px 0 #b81f1f,6px 6px 0 rgba(16,35,63,.85);line-height:1.05}
 .tag{margin:10px 0 20px;color:#ffd9a0;letter-spacing:2px;text-transform:uppercase;font-size:12px}
-.how{display:grid;grid-template-columns:auto auto;gap:7px 14px;align-items:center;margin-bottom:18px;font-size:14px;text-align:left}
+.how{display:grid;grid-template-columns:auto auto;gap:5px 12px;align-items:center;margin-bottom:12px;font-size:13px;text-align:left}
 .how .k{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;border:2px solid rgba(255,255,255,.6)}
 .how .go{background:rgba(30,180,80,.6)} .how .stop{background:rgba(220,40,40,.6)}
 .big-btn{padding:16px 46px;font-size:20px;font-weight:800;letter-spacing:3px;border:2px solid #ff8a3a;border-radius:999px;background:rgba(255,110,58,.3);color:#fff;cursor:pointer;font-family:inherit}
@@ -459,6 +459,29 @@ function drawSmoothWalls(visible){ // shrunk to fit within lane walls
   for(const o of[-0.6,-0.2,0.2,0.6])strip(o,0.10,0.05,'#f4f4f6'); // divider tops
   strip(-1.075,0.17,0.075,'#e8e8ec');strip(1.075,0.17,0.075,'#e8e8ec'); // side wall tops
 }
+function drawCentreWalls(visible){
+  // Redraw centre-lane divider walls (faces + smooth tops) over the player car
+  for(const o of[-0.2,0.2]){
+    for(let i=visible.length-1;i>=0;i--){const s=visible[i],p1=s.p1,p2=s.p2;
+      const w1=Math.max(1.5,p1.sw*0.05),w2=Math.max(1.5,p2.sw*0.05);
+      const h1=p1.sw*0.10,h2=p2.sw*0.10;
+      poly([p1.sx+o*p1.sw-w1,p1.sy,p1.sx+o*p1.sw+w1,p1.sy,p2.sx+o*p2.sw+w2,p2.sy,p2.sx+o*p2.sw-w2,p2.sy],'#6d6d72');
+      poly([p1.sx+o*p1.sw+w1,p1.sy,p1.sx+o*p1.sw+w1,p1.sy-h1,p2.sx+o*p2.sw+w2,p2.sy-h2,p2.sx+o*p2.sw+w2,p2.sy],'#3f3f46');
+      poly([p1.sx+o*p1.sw-w1,p1.sy,p1.sx+o*p1.sw-w1,p1.sy-h1,p2.sx+o*p2.sw-w2,p2.sy-h2,p2.sx+o*p2.sw-w2,p2.sy],'#8b8b92');
+    }
+  }
+  // smooth tops over car
+  const strip=(off)=>{
+    ctx.fillStyle='#f4f4f6';ctx.beginPath();let started=false;
+    for(let i=visible.length-1;i>=0;i--){const s=visible[i];
+      const x=s.p2.sx+off*s.p2.sw,y=s.p2.sy-s.p2.sw*0.10;
+      if(!started){ctx.moveTo(x-s.p2.sw*0.05,y);started=true;}else ctx.lineTo(x-s.p2.sw*0.05,y);}
+    for(let i=0;i<visible.length;i++){const s=visible[i];
+      ctx.lineTo(s.p1.sx+off*s.p1.sw+s.p1.sw*0.05,s.p1.sy-s.p1.sw*0.10);}
+    ctx.closePath();ctx.fill();
+  };
+  strip(-0.2);strip(0.2);
+}
 function drawSeg(s){
   const p1=s.p1,p2=s.p2;
   // Grass outside the track
@@ -682,7 +705,7 @@ function render(){
   const lean=crashT>0?0:-seg.curve*0.035*(speed/MAX);
   const bob=Math.sin(raceTime*20)*(speed/MAX)*2;
   const shx=shake&&crashT<=0?(Math.random()-.5)*shake*14:0,shy=shake&&crashT<=0?(Math.random()-.5)*shake*8:0;
-  let pScale=Math.min(W*0.19,95),carX=W/2+shx,carY=H*0.82+bob+shy,spin=0; // shrunk to fit within lane walls
+  let pScale=Math.min(W*0.17,85),carX=W/2+shx,carY=H*0.86+bob+shy,spin=0; // shrunk to fit within lane walls
   if(crashT>0){ // launched over the wall, through the grass, right out of the game screen
     const p=1-crashT/1.9;
     const out=Math.min(p/0.62,1); // keeps flying until fully off-screen, stays out briefly
@@ -699,6 +722,7 @@ function render(){
   }
   const blinkOff=respawnT>0&&Math.floor((1-respawnT)*10)%2===1; // 5 quick blinks
   if(!blinkOff)drawCar(carX,carY,pScale,playerColor,true,lean,spin,MODELS[playerModel]);
+  if(crashT<=0)drawCentreWalls(visible); // walls in front of car edges: car sits within walls
   if(shake>0.25&&crashT<=0){ // wall sparks
     ctx.fillStyle='#ffd84d';
     for(let i=0;i<8;i++)ctx.fillRect(W/2+(Math.random()-.5)*pScale*1.2,H*0.82-Math.random()*30,3,3);
@@ -728,6 +752,8 @@ function showModel(){$('modelName').textContent=MODELS[playerModel].name+' · '+
 $('modelPrev').addEventListener('click',()=>{playerModel=(playerModel+MODELS.length-1)%MODELS.length;playerColor=MODELS[playerModel].color;showModel();$('colorSwatch').style.background=playerColor;});
 $('modelNext').addEventListener('click',()=>{playerModel=(playerModel+1)%MODELS.length;playerColor=MODELS[playerModel].color;showModel();$('colorSwatch').style.background=playerColor;});
 playerColor=MODELS[playerModel].color;$('colorSwatch').style.background=playerColor;showModel();
+document.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 spawnRivals();
 </script>
 </body>
