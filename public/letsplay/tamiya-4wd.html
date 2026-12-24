@@ -456,8 +456,8 @@ function drawSmoothWalls(visible){
     }
     ctx.closePath();ctx.fill();
   };
-  for(const o of[-0.6,-0.2,0.2,0.6])strip(o,0.07,0.05,'#f4f4f6'); // divider tops
-  strip(-1.075,0.13,0.075,'#e8e8ec');strip(1.075,0.13,0.075,'#e8e8ec'); // side wall tops
+  for(const o of[-0.6,-0.2,0.2,0.6])strip(o,0.10,0.05,'#f4f4f6'); // divider tops
+  strip(-1.075,0.17,0.075,'#e8e8ec');strip(1.075,0.17,0.075,'#e8e8ec'); // side wall tops
 }
 function drawSeg(s){
   const p1=s.p1,p2=s.p2;
@@ -473,7 +473,7 @@ function drawSeg(s){
   // Divider walls between lanes (raised grey strips with light top)
   for(const o of[-0.6,-0.2,0.2,0.6]){
     const w1=Math.max(1.5,p1.sw*0.05),w2=Math.max(1.5,p2.sw*0.05);
-    const h1=p1.sw*0.07,h2=p2.sw*0.07;
+    const h1=p1.sw*0.10,h2=p2.sw*0.10;
     poly([p1.sx+o*p1.sw-w1,p1.sy,p1.sx+o*p1.sw+w1,p1.sy,p2.sx+o*p2.sw+w2,p2.sy,p2.sx+o*p2.sw-w2,p2.sy],'#6d6d72');
     poly([p1.sx+o*p1.sw-w1,p1.sy-h1,p1.sx+o*p1.sw+w1,p1.sy-h1,p2.sx+o*p2.sw+w2,p2.sy-h2,p2.sx+o*p2.sw-w2,p2.sy-h2],'#f4f4f6');
     poly([p1.sx+o*p1.sw+w1,p1.sy,p1.sx+o*p1.sw+w1,p1.sy-h1,p2.sx+o*p2.sw+w2,p2.sy-h2,p2.sx+o*p2.sw+w2,p2.sy],'#3f3f46');
@@ -482,7 +482,7 @@ function drawSeg(s){
   // Side walls: dark inner face, red/white top cap like the real circuit
   for(const side of[-1,1]){
     const w1=Math.max(2,p1.sw*0.15),w2=Math.max(2,p2.sw*0.15);
-    const h1=p1.sw*0.13,h2=p2.sw*0.13;
+    const h1=p1.sw*0.17,h2=p2.sw*0.17;
     const ex1=p1.sx+side*p1.sw,ex2=p2.sx+side*p2.sw;
     poly([ex1,p1.sy,ex1+side*w1,p1.sy,ex2+side*w2,p2.sy,ex2,p2.sy],'#5b5b61');
     poly([ex1,p1.sy-h1,ex1+side*w1,p1.sy-h1,ex2+side*w2,p2.sy-h2,ex2,p2.sy-h2],s.wall);
@@ -567,7 +567,7 @@ function drawCar(cx,baseY,scale,color,player,lean,spin,model){
   ctx.fillRect(-w*.2,-h*1.02,w*.09,h*.34);ctx.fillRect(w*.11,-h*1.02,w*.09,h*.34);
   const wing=ctx.createLinearGradient(0,-h*1.24,0,-h*1.04);
   wing.addColorStop(0,shade(color,45));wing.addColorStop(1,shade(color,-45));
-  const ww=w*1.08*(model?model.wing:1);ctx.fillStyle=wing;ctx.fillRect(-ww/2,-h*1.24,ww,h*.2);
+  const ww=w*Math.min(1.02,(model?model.wing:1)); // wing stays within lane wallsctx.fillStyle=wing;ctx.fillRect(-ww/2,-h*1.24,ww,h*.2);
   ctx.fillStyle=model?model.accent:'#fff';ctx.fillRect(-ww/2,-h*1.24,ww,h*.07);
   ctx.fillStyle=shade(color,-60); // wing endplates
   ctx.fillRect(-ww/2-w*.04,-h*1.3,w*.06,h*.34);ctx.fillRect(ww/2-w*.02,-h*1.3,w*.06,h*.34);
@@ -674,7 +674,7 @@ function render(){
       const t=(r.z%SEG)/SEG;
       const sx=s.p1.sx+(s.p2.sx-s.p1.sx)*t+r.x*(s.p1.sw+(s.p2.sw-s.p1.sw)*t);
       const sy=s.p1.sy+(s.p2.sy-s.p1.sy)*t,sw=s.p1.sw+(s.p2.sw-s.p1.sw)*t;
-      if(sw*0.3>4)drawCar(sx,sy,sw*0.3,r.color,false,0,0,r.model);
+      if(sw*0.26>4)drawCar(sx,sy,sw*0.26,r.color,false,0,0,r.model);
     }
   }
   drawSmoothWalls(visible);
@@ -682,7 +682,7 @@ function render(){
   const lean=crashT>0?0:-seg.curve*0.035*(speed/MAX);
   const bob=Math.sin(raceTime*20)*(speed/MAX)*2;
   const shx=shake&&crashT<=0?(Math.random()-.5)*shake*14:0,shy=shake&&crashT<=0?(Math.random()-.5)*shake*8:0;
-  let pScale=Math.min(W*0.42,190)*0.85,carX=W/2+shx,carY=H*0.82+bob+shy,spin=0;
+  let pScale=Math.min(W*0.30,145),carX=W/2+shx,carY=H*0.82+bob+shy,spin=0;
   if(crashT>0){ // launched over the wall, through the grass, right out of the game screen
     const p=1-crashT/1.9;
     const out=Math.min(p/0.62,1); // keeps flying until fully off-screen, stays out briefly
