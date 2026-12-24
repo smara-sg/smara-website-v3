@@ -192,12 +192,12 @@ function buildTrack(){
   segments.length=0;
   addRoad(25,55,25,0,0);      // start straight
   addRoad(18,34,18,3.2,0);    // right bend
-  addRoad(20,40,20,0,14);     // hill
+  addRoad(20,40,20,0,4);      // gentle rise
   addRoad(18,38,18,-3.6,0);   // left bend
-  addRoad(16,30,16,0,-10);    // drop
+  addRoad(16,30,16,0,-3);     // gentle fall, no drop
   addRoad(14,30,14,4.6,0);    // tight right
-  addRoad(18,44,18,-2.6,6);   // sweeping left uphill
-  addRoad(22,60,22,0,-6);     // back straight
+  addRoad(18,44,18,-2.6,2);   // sweeping left uphill
+  addRoad(22,60,22,0,-3);     // back straight
   addRoad(16,34,16,-4.4,0);   // tight left
   addRoad(18,40,18,2.8,0);    // right bend home
   segments[40].finish=true;
