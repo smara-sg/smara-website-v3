@@ -35,10 +35,6 @@ test('temporary public filter access includes gallery, camera, checks and raw vi
     assert.match(response.headers.get('Cache-Control'), /no-store/);
     if (path.endsWith('access.json')) assert.deepEqual(await response.json(), { authorized: true });
   }
-  for (const path of ['/gameproduction/', '/gameproduction/access.json', '/gameproduction/explorer.html']) {
-    const response = await deployedGate(new Request('https://smara.online' + path), { next: () => new Response('page') });
-    assert.equal(response.status, 401, path);
-  }
   const range = await deployedGate(new Request('https://smara.online/hiddenpage/media/rainforest-mandala.mp4', { headers: { Range: 'bytes=0-3' } }), { next: () => new Response('data', { status: 206, headers: { 'Content-Range': 'bytes 0-3/100' } }) });
   assert.equal(range.status, 206);
   assert.equal(range.headers.get('Content-Range'), 'bytes 0-3/100');
@@ -57,18 +53,6 @@ test('private pages, camera, aliases and raw videos require authentication', asy
 });
 test('incorrect and malformed credentials cannot access private routes', async () => {
   for (const value of ['Basic !!!', 'Bearer token', 'Basic ' + Buffer.from('smara:wrong').toString('base64'), 'Basic ' + Buffer.from('other:test-only-password').toString('base64')]) assert.equal((await run('/hiddenpage/', { authorization: value })).status, 401);
-});
-test('game production is owner-only across direct, index, encoded and access-check URLs', async () => {
-  for (const path of ['/gameproduction', '/gameproduction/', '/gameproduction/index.html', '/%67ameproduction/', '/gameproduction/access.json', '/gameproduction/explorer.html', '/gameproduction/punggol-hop.html', '/gameproduction/pocket-4wd.html']) {
-    const denied = await run(path);
-    assert.equal(denied.status, 401, path);
-    const allowed = await run(path, { authorization });
-    assert.equal(allowed.status, 200, path);
-    assert.match(allowed.headers.get('X-Robots-Tag'), /noindex/);
-    assert.match(allowed.headers.get('Cache-Control'), /no-store/);
-    assert.equal(allowed.headers.get('Content-Security-Policy'), (path.endsWith('explorer.html') || path.endsWith('punggol-hop.html') || path.endsWith('pocket-4wd.html')) ? "frame-ancestors 'self'" : "frame-ancestors 'none'");
-    if (path.endsWith('access.json')) assert.deepEqual(await allowed.json(), { authorized: true });
-  }
 });
 test('authenticated owner can load page, access check and ranged media without public caching', async () => {
   const response = await run('/hiddenpage/', { authorization });
@@ -104,5 +88,32 @@ test('previous owner URLs redirect to the new protected page and preserve filter
     assert.equal(response.status, 302);
     assert.equal(response.headers.get('Location'), newPath);
     assert.equal((await run(newPath)).status, 401);
+  }
+});
+
+test('letsplay is public by special link only, with noindex headers and no password', async () => {
+  for (const path of ['/letsplay', '/letsplay/', '/letsplay/index.html', '/%6cetsplay/', '/letsplay/explorer.html', '/letsplay/punggol-hop.html', '/letsplay/pocket-4wd.html']) {
+    const response = await deployedGate(new Request('https://smara.online' + path), { next: () => new Response('page') });
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.get('WWW-Authenticate'), null, path);
+    assert.match(response.headers.get('X-Robots-Tag'), /noindex/, path);
+    assert.equal(response.headers.get('Content-Security-Policy'), path.endsWith('.html') && !path.endsWith('index.html') ? "frame-ancestors 'self'" : "frame-ancestors 'none'", path);
+  }
+});
+
+
+test('old gameproduction links redirect to letsplay', async () => {
+  for (const [oldPath, newPath] of [
+    ['/gameproduction', '/letsplay/'],
+    ['/gameproduction/', '/letsplay/'],
+    ['/gameproduction/index.html', '/letsplay/'],
+    ['/%67ameproduction/', '/letsplay/'],
+    ['/gameproduction/explorer.html', '/letsplay/explorer.html'],
+    ['/gameproduction/punggol-hop.html', '/letsplay/punggol-hop.html'],
+    ['/gameproduction/pocket-4wd.html', '/letsplay/pocket-4wd.html'],
+  ]) {
+    const response = await deployedGate(new Request('https://smara.online' + oldPath), { next: () => new Response('page') });
+    assert.equal(response.status, 301, oldPath);
+    assert.equal(response.headers.get('Location'), newPath, oldPath);
   }
 });

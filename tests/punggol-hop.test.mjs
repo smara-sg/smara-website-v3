@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const html=fs.readFileSync(new URL('../public/gameproduction/punggol-hop.html',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('../public/letsplay/punggol-hop.html',import.meta.url),'utf8');
 function fixture(seed=1){
  let state=seed>>>0;const math=Object.create(Math);math.random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
  const ctx=new Proxy({}, {get:()=>()=>{},set:()=>true});

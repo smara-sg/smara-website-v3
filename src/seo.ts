@@ -42,7 +42,7 @@ const pages: Record<string, { title: string; description: string }> = {
   },
   '/hiddenpage': { title: 'hidden: working filters | SMARA', description: 'Owner working filters.' },
   '/hiddenpage/camera': { title: 'Working AR Camera | SMARA', description: 'Owner AR camera.' },
-  '/gameproduction': { title: 'Game production | SMARA', description: 'Private browser game test space.' },
+  '/letsplay': { title: 'Hidden games | SMARA', description: 'SMARA browser games.' },
   '/account': { title: 'Your SMARA Account', description: 'Create your free SMARA account and unlock Moonlit Mandala, an exclusive free AR filter.' },
   '/cart': { title: 'Your cart | SMARA', description: 'Collect your SMARA art filters.' },
   '/my-filters': { title: 'My filters | SMARA', description: 'Your personal SMARA filter collection.' },
@@ -86,7 +86,7 @@ export function pageHead(pathname: string): PageHead {
     description: page.description,
     // Netlify serves directory indexes at a trailing slash (/gallery → 301 /gallery/).
     canonical: `${SITE_URL}${path === '/' ? '/' : `${path}/`}`,
-    noindex: path === '/cart' || path === '/ar-camera' || path === '/account' || path === '/gameproduction' || path.startsWith('/my-filters') || path.startsWith('/hiddenpage'),
+    noindex: path === '/cart' || path === '/ar-camera' || path === '/account' || path === '/letsplay' || path.startsWith('/my-filters') || path.startsWith('/hiddenpage'),
     preloadHero: path === '/',
     image: OG_IMAGE,
     imageAlt: OG_IMAGE_ALT,

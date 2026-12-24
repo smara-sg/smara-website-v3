@@ -51,7 +51,17 @@ node_bundler = "esbuild"
 
 [[redirects]]
   from = "/gameproduction"
-  to = "/gameproduction/index.html"
+  to = "/letsplay/"
+  status = 301
+
+[[redirects]]
+  from = "/gameproduction/*"
+  to = "/letsplay/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/letsplay"
+  to = "/letsplay/index.html"
   status = 200
 
 [[redirects]]

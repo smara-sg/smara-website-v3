@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const html = fs.readFileSync(new URL('../public/gameproduction/explorer.html', import.meta.url), 'utf8');
+const html = fs.readFileSync(new URL('../public/letsplay/explorer.html', import.meta.url), 'utf8');
 function fixture() {
   const context = new Proxy({}, { get: (_, key) => key === 'measureText' ? s => ({ width: s.length * 7 }) : () => {}, set: () => true });
   const node = { addEventListener() {}, setAttribute() {}, classList: { add() {}, remove() {} }, getContext: () => context };

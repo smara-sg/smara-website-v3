@@ -60,8 +60,21 @@ export function createWorkingFilterGate(owner, allowMember = memberAllowed, {
     }
     const hiddenFilterPath = path === '/hiddenpage' || path.startsWith('/hiddenpage/')
       || /^\/images\/ar-mandala-(2g|3b)\.mp4$/.test(path);
-    const protectedPath = hiddenFilterPath
-      || path === '/gameproduction' || path.startsWith('/gameproduction/');
+    const protectedPath = hiddenFilterPath;
+    if (path === '/gameproduction' || path.startsWith('/gameproduction/')) {
+      const destination = '/letsplay' + path.slice('/gameproduction'.length) + (path === '/gameproduction' ? '/' : '') + url.search;
+      const headers = new Headers({ Location: destination, 'X-Robots-Tag': 'noindex, nofollow, noarchive', 'Referrer-Policy': 'no-referrer' });
+      return new Response(null, { status: 301, headers });
+    }
+    if (path === '/letsplay' || path.startsWith('/letsplay/')) {
+      const response = await context.next();
+      const headers = new Headers(response.headers);
+      headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+      headers.set('Referrer-Policy', 'no-referrer');
+      headers.set('X-Content-Type-Options', 'nosniff');
+      headers.set('Content-Security-Policy', path.endsWith('.html') && path !== '/letsplay/index.html' ? "frame-ancestors 'self'" : "frame-ancestors 'none'");
+      return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+    }
     if (!protectedPath) return context.next();
     const mediaSlug = shopFilters.find(filter => filter.video === path)?.slug ?? (path === '/hiddenpage/media/moonlit-mandala.mp4' ? 'moonlit-mandala' : path === '/hiddenpage/media/mountain-mandala.mp4' ? 'mountain-mandala' : null);
     const temporaryPublicAccess = hiddenFiltersPublic && !checkoutEnabled() && hiddenFilterPath;
@@ -74,14 +87,13 @@ export function createWorkingFilterGate(owner, allowMember = memberAllowed, {
       }));
       return new Response(request.method === 'HEAD' ? null : '<!doctype html><title>Owner access required</title><h1>Owner access required</h1>', { status: 401, headers });
     }
-    if (path === '/hiddenpage/access.json' || path === '/gameproduction/access.json') {
+    if (path === '/hiddenpage/access.json') {
       return new Response(request.method === 'HEAD' ? null : JSON.stringify({ authorized: true }), {
         headers: secureHeaders(new Headers({ 'Content-Type': 'application/json' })),
       });
     }
     const response = await context.next();
     const headers = secureHeaders(new Headers(response.headers));
-    if (['/gameproduction/explorer.html', '/gameproduction/punggol-hop.html', '/gameproduction/pocket-4wd.html'].includes(path)) headers.set('Content-Security-Policy', "frame-ancestors 'self'");
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   };
 }
