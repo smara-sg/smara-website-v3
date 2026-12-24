@@ -447,12 +447,12 @@ function drawSmoothWalls(visible){ // shrunk to fit within lane walls
   const strip=(off,hFrac,wFrac,color)=>{
     ctx.fillStyle=color;ctx.beginPath();
     let started=false;
-    for(let i=visible.length-1;i>=0;i--){const s=visible[i];if(s.p2.sy>=H*0.78)continue;
+    for(let i=visible.length-1;i>=0;i--){const s=visible[i];if(s.p2.sy>=H*0.62)continue;
       const x=s.p2.sx+off*s.p2.sw,y=s.p2.sy-Math.min(H*0.20,s.p2.sw*hFrac);
       const ww=Math.min(34,s.p2.sw*wFrac);
       if(!started){ctx.moveTo(x-ww,y);started=true;}else ctx.lineTo(x-ww,y);
     }
-    for(let i=0;i<visible.length;i++){const s=visible[i];if(s.p1.sy>=H*0.84)continue;
+    for(let i=0;i<visible.length;i++){const s=visible[i];if(s.p1.sy>=H*0.68)continue;
       ctx.lineTo(s.p1.sx+off*s.p1.sw+Math.min(34,s.p1.sw*wFrac),s.p1.sy-Math.min(H*0.20,s.p1.sw*hFrac));
     }
     ctx.closePath();ctx.fill();
@@ -494,7 +494,7 @@ function drawSeg(s){
     const g1=Math.max(1,p1.sw*0.012),g2=Math.max(1,p2.sw*0.012);
     poly([p1.sx+o*p1.sw-g1,p1.sy,p1.sx+o*p1.sw+g1,p1.sy,p2.sx+o*p2.sw+g2,p2.sy,p2.sx+o*p2.sw-g2,p2.sy],'rgba(60,60,66,.35)');
   }
-  if(p2.sy<H*0.78){ // walls stop before camera: no clipped wedges
+  if(p2.sy<H*0.62){ // walls stop before camera: no clipped wedges
   // Divider walls between lanes
   for(const o of[-0.6,-0.2,0.2,0.6]){
     const w1=Math.min(30,Math.max(1.5,p1.sw*0.05)),w2=Math.min(30,Math.max(1.5,p2.sw*0.05));
@@ -720,7 +720,7 @@ function render(){
   const lean=crashT>0?0:-seg.curve*0.035*(speed/MAX);
   const bob=Math.sin(raceTime*20)*(speed/MAX)*2;
   const shx=shake&&crashT<=0?(Math.random()-.5)*shake*14:0,shy=shake&&crashT<=0?(Math.random()-.5)*shake*8:0;
-  let pScale=Math.min(W*0.27,135),carX=W/2+shx,carY=H*0.82+bob+shy,spin=0; // shrunk to fit within lane walls
+  let pScale=Math.min(W*0.30,190),carX=W/2+shx,carY=H*0.82+bob+shy,spin=0; // shrunk to fit within lane walls
   if(crashT>0){ // launched over the wall, through the grass, right out of the game screen
     const p=1-crashT/1.9;
     const out=Math.min(p/0.62,1); // keeps flying until fully off-screen, stays out briefly
