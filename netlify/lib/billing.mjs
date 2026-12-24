@@ -82,11 +82,13 @@ export function createBillingHandler(services) {
       }
       const params = body.action === 'add' ? {
         mode: 'setup', customer, currency: 'sgd', allowed_payment_method_types: ['card'],
+        managed_payments: { enabled: false },
         setup_intent_data: { usage: 'on_session' },
         custom_text: { submit: { message: 'Save this payment method for future purchases you choose to make from SMARA. No charge is made now.' } },
         success_url: `${ORIGIN}/account/?payment_method=saved`, cancel_url: `${ORIGIN}/account/`,
       } : {
         mode: 'payment', customer, allowed_payment_method_types: ['card'], line_items: lineItems,
+        managed_payments: { enabled: false },
         saved_payment_method_options: { payment_method_save: 'enabled', payment_method_remove: 'enabled' },
         client_reference_id: user.id, metadata: { smara_filters: JSON.stringify(slugs) },
         success_url: `${ORIGIN}/my-filters/?purchase=processing&session_id={CHECKOUT_SESSION_ID}`, cancel_url: `${ORIGIN}/cart/?checkout=cancelled`,
