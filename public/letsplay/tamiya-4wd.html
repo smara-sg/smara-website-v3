@@ -104,9 +104,9 @@ h1{font-size:clamp(40px,12vw,64px);letter-spacing:3px;font-style:italic;font-fam
     </div>
     <div class="menu-section">
       <div class="sec-lab">CAR MODEL</div>
-      <div class="menu-row">
+      <div class="menu-row" style="flex-wrap:nowrap">
         <button class="menu-btn" id="modelPrev" aria-label="Previous model">◀</button>
-        <div id="modelName" style="font-weight:900;letter-spacing:1px;min-width:170px"></div>
+        <div id="modelName" style="font-weight:900;letter-spacing:1px;flex:1;font-size:14px"></div>
         <button class="menu-btn" id="modelNext" aria-label="Next model">▶</button>
       </div>
     </div>
@@ -456,8 +456,8 @@ function drawSmoothWalls(visible){
     }
     ctx.closePath();ctx.fill();
   };
-  for(const o of[-0.6,-0.2,0.2,0.6])strip(o,0.13,0.05,'#f4f4f6'); // divider tops
-  strip(-1.075,0.24,0.075,'#e8e8ec');strip(1.075,0.24,0.075,'#e8e8ec'); // side wall tops
+  for(const o of[-0.6,-0.2,0.2,0.6])strip(o,0.07,0.05,'#f4f4f6'); // divider tops
+  strip(-1.075,0.13,0.075,'#e8e8ec');strip(1.075,0.13,0.075,'#e8e8ec'); // side wall tops
 }
 function drawSeg(s){
   const p1=s.p1,p2=s.p2;
@@ -473,7 +473,7 @@ function drawSeg(s){
   // Divider walls between lanes (raised grey strips with light top)
   for(const o of[-0.6,-0.2,0.2,0.6]){
     const w1=Math.max(1.5,p1.sw*0.05),w2=Math.max(1.5,p2.sw*0.05);
-    const h1=p1.sw*0.13,h2=p2.sw*0.13;
+    const h1=p1.sw*0.07,h2=p2.sw*0.07;
     poly([p1.sx+o*p1.sw-w1,p1.sy,p1.sx+o*p1.sw+w1,p1.sy,p2.sx+o*p2.sw+w2,p2.sy,p2.sx+o*p2.sw-w2,p2.sy],'#6d6d72');
     poly([p1.sx+o*p1.sw-w1,p1.sy-h1,p1.sx+o*p1.sw+w1,p1.sy-h1,p2.sx+o*p2.sw+w2,p2.sy-h2,p2.sx+o*p2.sw-w2,p2.sy-h2],'#f4f4f6');
     poly([p1.sx+o*p1.sw+w1,p1.sy,p1.sx+o*p1.sw+w1,p1.sy-h1,p2.sx+o*p2.sw+w2,p2.sy-h2,p2.sx+o*p2.sw+w2,p2.sy],'#3f3f46');
@@ -482,7 +482,7 @@ function drawSeg(s){
   // Side walls: dark inner face, red/white top cap like the real circuit
   for(const side of[-1,1]){
     const w1=Math.max(2,p1.sw*0.15),w2=Math.max(2,p2.sw*0.15);
-    const h1=p1.sw*0.24,h2=p2.sw*0.24;
+    const h1=p1.sw*0.13,h2=p2.sw*0.13;
     const ex1=p1.sx+side*p1.sw,ex2=p2.sx+side*p2.sw;
     poly([ex1,p1.sy,ex1+side*w1,p1.sy,ex2+side*w2,p2.sy,ex2,p2.sy],'#5b5b61');
     poly([ex1,p1.sy-h1,ex1+side*w1,p1.sy-h1,ex2+side*w2,p2.sy-h2,ex2,p2.sy-h2],s.wall);
