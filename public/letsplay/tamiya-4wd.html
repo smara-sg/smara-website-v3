@@ -442,7 +442,7 @@ function renderSky(){
     ctx.beginPath();ctx.ellipse(tx,horizon+H*0.02,tr,tr*0.62,0,0,6.283);ctx.fill();
   }
 }
-function drawSmoothWalls(visible){
+function drawSmoothWalls(visible){ // shrunk to fit within lane walls
   // Continuous top strips: one smooth path per wall, no staircase steps
   const strip=(off,hFrac,wFrac,color)=>{
     ctx.fillStyle=color;ctx.beginPath();
