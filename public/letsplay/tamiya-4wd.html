@@ -185,8 +185,8 @@ function buildTrack(){
   const kinds=['tree','hdb','tree','lamp','hdb','tree'];
   for(let i=10;i<segments.length;i+=6){
     const side=(Math.floor(i/6)%2?-1:1);
-    segments[i].sprites.push({side:side*(1.95+((i*37)%10)/20),kind:kinds[Math.floor(i/6)%kinds.length],seed:i});
-    if(i%18===10)segments[i].sprites.push({side:-side*2.3,kind:'tree',seed:i+3});
+    segments[i].sprites.push({side:side*(2.35+((i*37)%10)/18),kind:kinds[Math.floor(i/6)%kinds.length],seed:i});
+    if(i%18===10)segments[i].sprites.push({side:-side*2.7,kind:'tree',seed:i+3});
   }
 }
 buildTrack();
@@ -351,7 +351,7 @@ function renderSky(){
   ctx.beginPath();ctx.arc(W*0.82,H*0.1,Math.min(W,H)*0.045,0,6.283);ctx.fill();
   // Puffy clouds drifting
   for(let i=0;i<7;i++){
-    const cx=((i*0.21+t*0.005)%1.35-0.17)*W,cy=H*(0.045+(i%3)*0.06),cr=W*(0.11+(i%2)*0.045);
+    const cx=((i*0.21+t*0.005)%1.35-0.17)*W,cy=H*(0.03+(i%3)*0.045),cr=W*(0.075+(i%2)*0.03);
     const puffs=[[0,0,1,.46],[-.62,.14,.66,.36],[.62,.12,.7,.38],[-.25,-.34,.6,.44],[.3,-.3,.55,.42],[0,.18,.8,.34]];
     ctx.fillStyle='rgba(150,195,235,.9)'; // shaded underside
     ctx.beginPath();
@@ -365,7 +365,7 @@ function renderSky(){
   // Birds crossing the sky
   ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=Math.max(1.5,W*0.004);ctx.lineCap='round';
   for(let i=0;i<5;i++){
-    const bx=((i*0.31+t*(0.014+i*0.002))%1.2-0.1)*W,by=H*(0.12+(i%3)*0.05)+Math.sin(t*2+i)*4;
+    const bx=((i*0.31+t*(0.014+i*0.002))%1.2-0.1)*W,by=H*(0.19+(i%3)*0.045)+Math.sin(t*2+i)*4;
     const flap=Math.sin(t*9+i*1.7)*W*0.012,bs=W*0.022;
     ctx.beginPath();
     ctx.moveTo(bx-bs,by-flap);ctx.quadraticCurveTo(bx-bs*0.4,by+bs*0.35,bx,by);
@@ -526,9 +526,10 @@ function render(){
     for(const sp of s.sprites){
       const sx=s.p1.sx+sp.side*s.p1.sw,sc=s.p1.sw*0.17;
       if(sc>2&&s.p1.sy<H+sc*3){
-        if(sp.kind==='hdb')drawHDB(sx,s.p1.sy,sc,sp.seed);
-        else if(sp.kind==='lamp')drawLamp(sx,s.p1.sy,sc);
-        else drawTree(sx,s.p1.sy,sc);
+        const baseY=s.p1.sy+sc*0.35;
+        if(sp.kind==='hdb')drawHDB(sx,baseY,sc,sp.seed);
+        else if(sp.kind==='lamp')drawLamp(sx,baseY,sc);
+        else drawTree(sx,baseY,sc);
       }
     }
     for(const r of s.cars){
