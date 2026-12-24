@@ -41,6 +41,10 @@ h1{font-size:clamp(40px,12vw,64px);letter-spacing:3px;font-style:italic;text-sha
 .how .go{background:rgba(30,180,80,.6)} .how .stop{background:rgba(220,40,40,.6)}
 .big-btn{padding:16px 46px;font-size:20px;font-weight:800;letter-spacing:3px;border:2px solid #ff8a3a;border-radius:999px;background:rgba(255,110,58,.3);color:#fff;cursor:pointer;font-family:inherit}
 .big-btn:active{transform:scale(.95)}
+.colors{display:flex;gap:12px;margin-bottom:20px;align-items:center}
+.colors .dot{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.35);cursor:pointer;padding:0}
+.colors .dot.sel{border-color:#fff;transform:scale(1.18);box-shadow:0 0 14px rgba(255,255,255,.7)}
+.keys-hint{margin-top:16px;color:rgba(255,255,255,.75);font-size:13px;letter-spacing:1px}
 .stats{display:grid;grid-template-columns:auto auto;gap:7px 26px;margin-bottom:24px;font-family:ui-monospace,Menlo,monospace;font-size:16px}
 .stats .l{color:#ffbe5a;text-align:right;letter-spacing:1px;text-transform:uppercase;font-size:12px;align-self:center}
 #count{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);z-index:36;font-size:120px;font-weight:800;font-style:italic;text-shadow:0 0 30px #ff6e3a;display:none;pointer-events:none}
@@ -66,11 +70,13 @@ h1{font-size:clamp(40px,12vw,64px);letter-spacing:3px;font-style:italic;text-sha
     <h1>TAMIYA<br>4WD</h1>
     <p class="tag">Mini 4WD · auto-steer · 3 laps</p>
     <div class="how">
-      <span class="k go">▲</span><span>Hold to accelerate</span>
-      <span class="k stop">▼</span><span>Hold to brake</span>
+      <span class="k go">▲</span><span>Hold to accelerate (or ↑ key)</span>
+      <span class="k stop">▼</span><span>Hold to brake (or ↓ key)</span>
       <span class="k">↷</span><span>Track steers for you.<br>Too fast in a bend = fly off!</span>
     </div>
+    <div class="colors" id="colorPick" aria-label="Choose your car colour"></div>
     <button class="big-btn" id="startBtn">START</button>
+    <p class="keys-hint">Laptop: hold ↑ go · ↓ brake · Enter start</p>
   </div>
   <div class="overlay hide" id="over">
     <h1 id="overTitle">FINISH!</h1>
@@ -132,7 +138,7 @@ function addSeg(curve,y){
   segments.push({index:n,curve,
     p1:{y:lastY(),z:n*SEG,cx:0,cy:0,cz:0,sx:0,sy:0,sw:0,sc:0},
     p2:{y,z:(n+1)*SEG,cx:0,cy:0,cz:0,sx:0,sy:0,sw:0,sc:0},
-    track:band?'#31559e':'#3a63b4',wall:band?'#f2f2f2':'#e33224',
+    track:band?'#8e8e93':'#9c9ca1',wall:band?'#f2f2f2':'#e33224',
     ground:band?'#1d7a3d':'#239147',lane:band?'#ffffff':null,sprites:[],cars:[]});
 }
 const easeIn=(a,b,p)=>a+(b-a)*p*p,easeIO=(a,b,p)=>a+(b-a)*((-Math.cos(p*Math.PI)/2)+.5);
@@ -164,18 +170,31 @@ buildTrack();
 const segAt=z=>segments[Math.floor(z/SEG)%segments.length];
 const safeSpeed=curve=>MAX*(1-Math.min(Math.abs(curve),5.2)*0.115);
 
-// Rivals: 3 cars, steady pace, player auto-shifts lane to pass.
+// Car colours: player picks in menu, rivals get other colours each race.
+const CAR_COLORS=['#2456d6','#e33224','#f5f5f5','#ffd84d','#18b26b','#ff7ab0','#8a4dff','#ff8030','#19c2c2','#22242a'];
+let playerColor=CAR_COLORS[0];
+CAR_COLORS.slice(0,8).forEach(col=>{
+  const b=document.createElement('button');
+  b.className='dot'+(col===playerColor?' sel':'');b.style.background=col;
+  b.setAttribute('aria-label','Car colour '+col);
+  b.addEventListener('click',()=>{playerColor=col;
+    document.querySelectorAll('#colorPick .dot').forEach(d=>d.classList.toggle('sel',d===b));});
+  $('colorPick').appendChild(b);
+});
+// Rivals: 3 cars, one per lane, steady pace, player auto-changes lane to pass.
+const LANES=[-0.66,0,0.66];
 let rivals=[];
 function spawnRivals(){
+  const cols=CAR_COLORS.filter(col=>col!==playerColor).sort(()=>Math.random()-0.5);
   rivals=[
-    {x:-0.42,z:trackLen*0.10,base:0.54,color:'#ffd84d',lap:0,phase:0},
-    {x:0.38,z:trackLen*0.20,base:0.59,color:'#3affc0',lap:0,phase:2},
-    {x:-0.12,z:trackLen*0.32,base:0.615,color:'#ff60a0',lap:0,phase:4},
+    {x:LANES[0],z:trackLen*0.10,base:0.54,color:cols[0],lap:0,phase:0},
+    {x:LANES[2],z:trackLen*0.20,base:0.59,color:cols[1],lap:0,phase:2},
+    {x:LANES[1],z:trackLen*0.32,base:0.615,color:cols[2],lap:0,phase:4},
   ];
 }
 
 // State
-let state='menu',speed=0,playerZ=0,lane=0,lap=1,raceTime=0,lapStart=0,bestLap=Infinity,topSpeed=0,position=4,crashT=0,shake=0;
+let state='menu',speed=0,playerZ=0,lane=0,lap=1,raceTime=0,lapStart=0,bestLap=Infinity,topSpeed=0,position=4,crashT=0,crashDir=1,shake=0;
 const held={gas:false,brake:false};
 function bindPedal(el,key){
   const on=e=>{e.preventDefault();held[key]=true;el.classList.add('held');try{el.setPointerCapture(e.pointerId);}catch(_){}};
@@ -187,9 +206,13 @@ function bindPedal(el,key){
   el.addEventListener('contextmenu',e=>e.preventDefault());
 }
 bindPedal($('gasBtn'),'gas');bindPedal($('brakeBtn'),'brake');
+wrap.tabIndex=0;
+wrap.addEventListener('pointerdown',()=>wrap.focus());
+addEventListener('load',()=>wrap.focus());
 addEventListener('keydown',e=>{
   if(e.code==='ArrowUp'||e.code==='KeyW'){held.gas=true;$('gasBtn').classList.add('held');e.preventDefault();}
   if(e.code==='ArrowDown'||e.code==='KeyS'){held.brake=true;$('brakeBtn').classList.add('held');e.preventDefault();}
+  if((e.code==='Enter'||e.code==='Space')&&(state==='menu'||state==='finished')&&!e.repeat){e.preventDefault();startRace();}
 });
 addEventListener('keyup',e=>{
   if(e.code==='ArrowUp'||e.code==='KeyW'){held.gas=false;$('gasBtn').classList.remove('held');}
@@ -216,7 +239,7 @@ function update(dt){
     else if(held.brake)speed=Math.max(speed+BRAKE*dt,0);
     else speed=Math.max(speed+COAST*dt,MAX*0.22); // slot car keeps rolling
     const safe=safeSpeed(seg.curve);
-    if(Math.abs(seg.curve)>1.6&&speed>safe*1.28){crashT=1.5;shake=1;}        // fly off
+    if(Math.abs(seg.curve)>1.6&&speed>safe*1.28){crashT=1.8;crashDir=seg.curve>0?-1:1;shake=1;} // fly out of the track
     else if(Math.abs(seg.curve)>1.6&&speed>safe){speed-=MAX*0.55*dt;shake=Math.min(shake+dt*3,.45);} // scrubbing wall
     else shake=Math.max(shake-dt*2,0);
   }
@@ -226,8 +249,8 @@ function update(dt){
   let targetLane=0;
   for(const r of rivals){
     let dz=r.z-playerZ;if(dz<-trackLen/2)dz+=trackLen;if(dz>trackLen/2)dz-=trackLen;
-    if(dz>0&&dz<SEG*14)targetLane=r.x>0?-0.48:0.48;
-    if(dz>-SEG&&dz<SEG*1.6&&Math.abs(r.x-lane)<0.55&&speed>r.speed)speed=r.speed*0.92;
+    if(dz>0&&dz<SEG*14)targetLane=r.x===0?LANES[0]:(r.x>0?0:LANES[2]);
+    if(dz>-SEG&&dz<SEG*1.6&&Math.abs(r.x-lane)<0.4&&speed>r.speed)speed=r.speed*0.92;
   }
   lane+=(targetLane-lane)*Math.min(dt*2.2,1);
 
@@ -247,7 +270,7 @@ function update(dt){
 
   const up=upcomingCurve();
   const bend=$('bend');
-  if(crashT>0){bend.textContent='💥 FLEW OFF!';bend.classList.add('show');}
+  if(crashT>0){bend.textContent='💥 FLEW INTO THE GRASS!';bend.classList.add('show');}
   else if(up.curve>2.6&&speed>safeSpeed(up.curve)*0.98){
     bend.textContent=(up.dir>0?'BEND ▶':'◀ BEND')+' — BRAKE!';bend.classList.add('show');
   }else bend.classList.remove('show');
@@ -295,39 +318,85 @@ function renderSky(){
 }
 function drawSeg(s){
   const p1=s.p1,p2=s.p2;
+  // Grass outside the track
   ctx.fillStyle=s.ground;ctx.fillRect(0,p2.sy,W,p1.sy-p2.sy);
-  const w1=Math.max(2,p1.sw/9),w2=Math.max(2,p2.sw/9); // side walls
-  poly([p1.sx-p1.sw-w1,p1.sy,p1.sx-p1.sw,p1.sy,p2.sx-p2.sw,p2.sy,p2.sx-p2.sw-w2,p2.sy],s.wall);
-  poly([p1.sx+p1.sw+w1,p1.sy,p1.sx+p1.sw,p1.sy,p2.sx+p2.sw,p2.sy,p2.sx+p2.sw+w2,p2.sy],s.wall);
+  // Grey mini 4WD track floor
   poly([p1.sx-p1.sw,p1.sy,p1.sx+p1.sw,p1.sy,p2.sx+p2.sw,p2.sy,p2.sx-p2.sw,p2.sy],s.track);
-  if(s.lane){const l1=Math.max(1,p1.sw/40),l2=Math.max(1,p2.sw/40);
-    poly([p1.sx-l1,p1.sy,p1.sx+l1,p1.sy,p2.sx+l2,p2.sy,p2.sx-l2,p2.sy],'rgba(255,255,255,.75)');}
-  if(s.finish){const cells=10;
+  // Lane grooves: centre of each of the 3 lanes
+  for(const o of[-0.66,0,0.66]){
+    const g1=Math.max(1,p1.sw*0.012),g2=Math.max(1,p2.sw*0.012);
+    poly([p1.sx+o*p1.sw-g1,p1.sy,p1.sx+o*p1.sw+g1,p1.sy,p2.sx+o*p2.sw+g2,p2.sy,p2.sx+o*p2.sw-g2,p2.sy],'rgba(60,60,66,.35)');
+  }
+  // Divider walls between lanes (raised grey strips with light top)
+  for(const o of[-1/3,1/3]){
+    const w1=Math.max(1.5,p1.sw*0.05),w2=Math.max(1.5,p2.sw*0.05);
+    const h1=p1.sw*0.075,h2=p2.sw*0.075;
+    poly([p1.sx+o*p1.sw-w1,p1.sy,p1.sx+o*p1.sw+w1,p1.sy,p2.sx+o*p2.sw+w2,p2.sy,p2.sx+o*p2.sw-w2,p2.sy],'#6d6d72');
+    poly([p1.sx+o*p1.sw-w1,p1.sy-h1,p1.sx+o*p1.sw+w1,p1.sy-h1,p2.sx+o*p2.sw+w2,p2.sy-h2,p2.sx+o*p2.sw-w2,p2.sy-h2],'#c7c7cb');
+    poly([p1.sx+o*p1.sw+w1,p1.sy,p1.sx+o*p1.sw+w1,p1.sy-h1,p2.sx+o*p2.sw+w2,p2.sy-h2,p2.sx+o*p2.sw+w2,p2.sy],'#55555b');
+  }
+  // Side walls: dark inner face, red/white top cap like the real circuit
+  for(const side of[-1,1]){
+    const w1=Math.max(2,p1.sw*0.11),w2=Math.max(2,p2.sw*0.11);
+    const h1=p1.sw*0.17,h2=p2.sw*0.17;
+    const ex1=p1.sx+side*p1.sw,ex2=p2.sx+side*p2.sw;
+    poly([ex1,p1.sy,ex1+side*w1,p1.sy,ex2+side*w2,p2.sy,ex2,p2.sy],'#5b5b61');
+    poly([ex1,p1.sy-h1,ex1+side*w1,p1.sy-h1,ex2+side*w2,p2.sy-h2,ex2,p2.sy-h2],s.wall);
+    poly([ex1,p1.sy,ex1,p1.sy-h1,ex2,p2.sy-h2,ex2,p2.sy],'#7a7a80');
+  }
+  if(s.finish){const cells=12;
     for(let i=0;i<cells;i++){
       const a=p1.sx-p1.sw+2*p1.sw*i/cells,b=p1.sx-p1.sw+2*p1.sw*(i+1)/cells;
       const a2=p2.sx-p2.sw+2*p2.sw*i/cells,b2=p2.sx-p2.sw+2*p2.sw*(i+1)/cells;
-      poly([a,p1.sy,b,p1.sy,b2,p2.sy,a2,p2.sy],i%2?'#111':'#fff');}}
+      poly([a,p1.sy,b,p1.sy,b2,p2.sy,a2,p2.sy],i%2?'#e33224':'#fff');}}
 }
 function drawCar(cx,baseY,scale,color,player,lean,spin){
-  const w=scale,h=scale*0.62;
+  const w=scale,h=scale*0.6;
   ctx.save();ctx.translate(cx,baseY);ctx.rotate(lean+spin);
-  ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(0,0,w*.56,h*.16,0,0,6.283);ctx.fill();
-  ctx.fillStyle='#151515'; // big rear tyres
-  ctx.fillRect(-w*.56,-h*.52,w*.2,h*.52);ctx.fillRect(w*.36,-h*.52,w*.2,h*.52);
-  ctx.fillStyle='#e8e8e8';
-  ctx.beginPath();ctx.arc(-w*.46,-h*.26,w*.055,0,6.283);ctx.arc(w*.46,-h*.26,w*.055,0,6.283);ctx.fill();
-  ctx.fillStyle=color; // body
+  // Shadow
+  ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(0,0,w*.58,h*.15,0,0,6.283);ctx.fill();
+  // Front bumper + guide rollers (blue discs on stays)
+  ctx.strokeStyle='#1c1c20';ctx.lineWidth=Math.max(2,w*.035);
+  ctx.beginPath();ctx.moveTo(-w*.3,-h*.42);ctx.lineTo(-w*.62,-h*.3);ctx.moveTo(w*.3,-h*.42);ctx.lineTo(w*.62,-h*.3);ctx.stroke();
+  ctx.fillStyle='#2456d6';
+  ctx.beginPath();ctx.arc(-w*.64,-h*.3,w*.055,0,6.283);ctx.arc(w*.64,-h*.3,w*.055,0,6.283);ctx.fill();
+  ctx.fillStyle='#dfe6ff';
+  ctx.beginPath();ctx.arc(-w*.64,-h*.3,w*.022,0,6.283);ctx.arc(w*.64,-h*.3,w*.022,0,6.283);ctx.fill();
+  // Front wheels (smaller, further away)
+  ctx.fillStyle='#141416';
+  ctx.fillRect(-w*.52,-h*.62,w*.15,h*.42);ctx.fillRect(w*.37,-h*.62,w*.15,h*.42);
+  // Rear wheels (big, exposed)
+  ctx.fillRect(-w*.58,-h*.56,w*.21,h*.56);ctx.fillRect(w*.37,-h*.56,w*.21,h*.56);
+  ctx.fillStyle='#cfd3da'; // hubs
+  ctx.beginPath();ctx.arc(-w*.475,-h*.27,w*.055,0,6.283);ctx.arc(w*.475,-h*.27,w*.055,0,6.283);ctx.fill();
+  ctx.fillStyle='#141416';
+  ctx.beginPath();ctx.arc(-w*.475,-h*.27,w*.026,0,6.283);ctx.arc(w*.475,-h*.27,w*.026,0,6.283);ctx.fill();
+  // Black chassis
+  ctx.fillStyle='#1c1c20';ctx.fillRect(-w*.4,-h*.34,w*.8,h*.3);
+  // Body shell, tapered nose away from viewer
+  ctx.fillStyle=color;
   ctx.beginPath();
-  ctx.moveTo(-w*.42,0);ctx.lineTo(w*.42,0);ctx.lineTo(w*.3,-h*.72);ctx.lineTo(-w*.3,-h*.72);ctx.closePath();ctx.fill();
-  ctx.fillStyle='rgba(15,25,50,.9)'; // canopy
+  ctx.moveTo(-w*.44,-h*.06);ctx.lineTo(w*.44,-h*.06);
+  ctx.lineTo(w*.34,-h*.66);ctx.lineTo(w*.16,-h*.86);
+  ctx.lineTo(-w*.16,-h*.86);ctx.lineTo(-w*.34,-h*.66);
+  ctx.closePath();ctx.fill();
+  // White decal stripes sweeping over the shell
+  ctx.fillStyle='rgba(255,255,255,.88)';
   ctx.beginPath();
-  ctx.moveTo(-w*.2,-h*.5);ctx.lineTo(w*.2,-h*.5);ctx.lineTo(w*.14,-h*.92);ctx.lineTo(-w*.14,-h*.92);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#222'; // rear wing
-  ctx.fillRect(-w*.5,-h*1.12,w,h*.16);
-  ctx.fillRect(-w*.06,-h*.95,w*.12,h*.2);
-  ctx.fillStyle='#ffd84d'; // guide rollers
-  ctx.beginPath();ctx.arc(-w*.52,-h*.08,w*.045,0,6.283);ctx.arc(w*.52,-h*.08,w*.045,0,6.283);ctx.fill();
-  if(player){ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(-w*.035,-h*.72,w*.07,h*.6);}
+  ctx.moveTo(-w*.3,-h*.08);ctx.lineTo(-w*.13,-h*.08);ctx.lineTo(-w*.2,-h*.8);ctx.lineTo(-w*.3,-h*.62);ctx.closePath();ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(w*.3,-h*.08);ctx.lineTo(w*.13,-h*.08);ctx.lineTo(w*.2,-h*.8);ctx.lineTo(w*.3,-h*.62);ctx.closePath();ctx.fill();
+  // Canopy
+  ctx.fillStyle='rgba(12,20,42,.92)';
+  ctx.beginPath();
+  ctx.moveTo(-w*.17,-h*.52);ctx.lineTo(w*.17,-h*.52);ctx.lineTo(w*.11,-h*.88);ctx.lineTo(-w*.11,-h*.88);
+  ctx.closePath();ctx.fill();
+  // Rear wing on supports, white plate
+  ctx.fillStyle='#1c1c20';
+  ctx.fillRect(-w*.2,-h*1.02,w*.09,h*.34);ctx.fillRect(w*.11,-h*1.02,w*.09,h*.34);
+  ctx.fillStyle=color;ctx.fillRect(-w*.54,-h*1.24,w*1.08,h*.2);
+  ctx.fillStyle='#fff';ctx.fillRect(-w*.54,-h*1.24,w*1.08,h*.07);
+  if(player){ctx.fillStyle='#ffd84d';ctx.beginPath();ctx.arc(0,-h*.3,w*.05,0,6.283);ctx.fill();}
   ctx.restore();
 }
 function drawTree(sx,sy,scale){
@@ -368,11 +437,24 @@ function render(){
   }
   const seg=segAt(playerZ+playerZOff);
   const lean=crashT>0?0:-seg.curve*0.035*(speed/MAX);
-  const spin=crashT>0?Math.sin((1.5-crashT)*9)*0.7:0;
   const bob=Math.sin(raceTime*20)*(speed/MAX)*2;
-  const shx=shake?(Math.random()-.5)*shake*14:0,shy=shake?(Math.random()-.5)*shake*8:0;
-  const pScale=Math.min(W*0.56,250);
-  drawCar(W/2+shx,H*0.82+bob+shy,pScale,'#e33224',true,lean,spin);
+  const shx=shake&&crashT<=0?(Math.random()-.5)*shake*14:0,shy=shake&&crashT<=0?(Math.random()-.5)*shake*8:0;
+  let pScale=Math.min(W*0.56,250),carX=W/2+shx,carY=H*0.82+bob+shy,spin=0;
+  if(crashT>0){ // launched over the side wall, lands in the grass, then put back
+    const p=1-crashT/1.8;
+    const out=p<0.78?1-Math.pow(1-p/0.78,2):1-(p-0.78)/0.22; // fly out, marshal returns it
+    carX=W/2+crashDir*out*W*0.44;
+    carY=H*0.82-Math.sin(Math.min(p/0.78,1)*Math.PI)*H*0.2+out*H*0.05;
+    spin=crashDir*Math.min(p/0.78,1)*2.6;
+    pScale*=1-out*0.25;
+    if(p>0.45&&p<0.85){ // grass/dirt kicked up on landing
+      for(let i=0;i<14;i++){
+        ctx.fillStyle=i%2?'#2e8f47':'#8a6a3b';
+        ctx.fillRect(carX+(Math.random()-.5)*pScale*1.3,carY-Math.random()*pScale*0.35,4,4);
+      }
+    }
+  }
+  drawCar(carX,carY,pScale,playerColor,true,lean,spin);
   if(shake>0.25&&crashT<=0){ // wall sparks
     ctx.fillStyle='#ffd84d';
     for(let i=0;i<8;i++)ctx.fillRect(W/2+(Math.random()-.5)*pScale*1.2,H*0.82-Math.random()*30,3,3);
@@ -388,7 +470,7 @@ requestAnimationFrame(loop);
 
 async function startRace(){
   startAudio();if(audio&&audio.state==='suspended')audio.resume();
-  speed=0;playerZ=0;lane=0;lap=1;raceTime=0;lapStart=0;bestLap=Infinity;topSpeed=0;position=4;crashT=0;shake=0;
+  speed=0;playerZ=0;lane=0;lap=1;raceTime=0;lapStart=0;bestLap=Infinity;topSpeed=0;position=4;crashT=0;crashDir=1;shake=0;
   spawnRivals();
   $('menu').classList.add('hide');$('over').classList.add('hide');
   state='countdown';

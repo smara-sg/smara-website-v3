@@ -171,8 +171,8 @@ function LetsPlayPage() {
           <h2 id="tamiya-heading" className="text-xl font-semibold text-ink">TAMIYA 4WD</h2>
           <a href="/letsplay/tamiya-4wd.html" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-black/15 px-4 py-2 text-sm font-medium text-ink hover:bg-black/5">Open game in its own tab</a>
         </div>
-        <p className="mt-1 text-base text-mute">Mini 4WD, portrait for phones. Track steers for you — hold ▲ to go, ▼ to brake. Too fast in a bend and you fly off. ⛶ top-right for full screen.</p>
-        <iframe title="TAMIYA 4WD" src="/letsplay/tamiya-4wd.html" sandbox="allow-scripts" allow="fullscreen" loading="lazy" className="mx-auto mt-3 block h-[min(88dvh,820px)] min-h-[520px] w-full max-w-[480px] rounded-2xl border-0" />
+        <p className="mt-1 text-base text-mute">Mini 4WD on a grey 3-lane track, portrait for phones. Track steers for you — hold ▲ / ↑ key to go, ▼ / ↓ key to brake. Too fast in a bend and you fly into the grass. Pick your car colour, ⛶ top-right for full screen.</p>
+        <iframe title="TAMIYA 4WD" src="/letsplay/tamiya-4wd.html" sandbox="allow-scripts" allow="fullscreen" loading="lazy" onLoad={e => e.currentTarget.focus()} className="mx-auto mt-3 block h-[min(88dvh,820px)] min-h-[520px] w-full max-w-[480px] rounded-2xl border-0" />
       </section>
       <section aria-labelledby="explorer-heading">
         <h2 id="explorer-heading" className="mt-5 text-xl font-semibold text-ink">Gameboy SG Explorer</h2>

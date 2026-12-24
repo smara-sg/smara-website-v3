@@ -25,7 +25,22 @@ test('fullscreen toggle top-right with expand fallback', () => {
 
 test('auto-steer slot track: bend speed limit and fly-off crash', () => {
   assert.match(html, /safeSpeed/);
-  assert.match(html, /crashT=1\.5/);
+  assert.match(html, /crashT=1\.8/);
   assert.match(html, /BEND/);
   assert.match(html, /LAPS=3/);
+});
+
+test('laptop up/down keys, grey 3-lane track, colours, fly into grass', () => {
+  assert.match(html, /ArrowUp/);
+  assert.match(html, /ArrowDown/);
+  assert.match(html, /Enter/);
+  assert.match(html, /#8e8e93|#9c9ca1/); // grey track floor
+  assert.match(html, /LANES=\[-0\.66,0,0\.66\]/); // 3 lanes
+  assert.match(html, /Divider walls/);
+  assert.match(html, /Side walls/);
+  assert.match(html, /CAR_COLORS/);
+  assert.match(html, /colorPick/);
+  assert.match(html, /FLEW INTO THE GRASS/);
+  assert.match(html, /crashDir/);
+  assert.match(html, /guide rollers/);
 });
