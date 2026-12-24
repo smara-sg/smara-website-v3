@@ -497,11 +497,6 @@ function drawSeg(s){
   ctx.fillStyle=s.ground;ctx.fillRect(0,p2.sy,W,p1.sy-p2.sy);
   // Grey mini 4WD track floor
   poly([p1.sx-p1.sw,p1.sy,p1.sx+p1.sw,p1.sy,p2.sx+p2.sw,p2.sy,p2.sx-p2.sw,p2.sy],s.track);
-  // Lane grooves: centre of each of the 3 lanes
-  for(const o of[-0.8,-0.4,0,0.4,0.8]){
-    const g1=Math.max(1,p1.sw*0.012),g2=Math.max(1,p2.sw*0.012);
-    poly([p1.sx+o*p1.sw-g1,p1.sy,p1.sx+o*p1.sw+g1,p1.sy,p2.sx+o*p2.sw+g2,p2.sy,p2.sx+o*p2.sw-g2,p2.sy],'rgba(60,60,66,.35)');
-  }
   if(true){ // walls continuous to bottom, size-capped: no clipping cut-off
   // Divider walls between lanes
   for(const o of[-0.6,-0.2,0.2,0.6]){
@@ -524,7 +519,6 @@ function drawSeg(s){
   } // end walls
   // Track floor panel seam + centre sheen
   poly([p1.sx-p1.sw,p1.sy,p1.sx+p1.sw,p1.sy,p2.sx+p2.sw,p2.sy,p2.sx-p2.sw,p2.sy],'rgba(255,255,255,.05)');
-  ctx.fillStyle='rgba(40,40,46,.35)';ctx.fillRect(p1.sx-p1.sw,p1.sy-1,p1.sw*2,Math.max(1,p1.sw*0.008));
   if(s.finish){const cells=12;
     for(let i=0;i<cells;i++){
       const a=p1.sx-p1.sw+2*p1.sw*i/cells,b=p1.sx-p1.sw+2*p1.sw*(i+1)/cells;
