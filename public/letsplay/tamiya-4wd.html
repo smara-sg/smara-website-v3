@@ -502,7 +502,7 @@ function drawSeg(s){
     const g1=Math.max(1,p1.sw*0.012),g2=Math.max(1,p2.sw*0.012);
     poly([p1.sx+o*p1.sw-g1,p1.sy,p1.sx+o*p1.sw+g1,p1.sy,p2.sx+o*p2.sw+g2,p2.sy,p2.sx+o*p2.sw-g2,p2.sy],'rgba(60,60,66,.35)');
   }
-  if(p2.sy<H*0.52){ // walls stop before camera: no clipped wedges
+  if(p1.sy<H*0.58&&p2.sy<H*0.52){ // no camera clipping: walls never enter near zone
   // Divider walls between lanes
   for(const o of[-0.6,-0.2,0.2,0.6]){
     const w1=Math.min(18,Math.max(1.5,p1.sw*0.05)),w2=Math.min(18,Math.max(1.5,p2.sw*0.05));
