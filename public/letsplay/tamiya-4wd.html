@@ -559,7 +559,18 @@ function drawCar(cx,baseY,scale,color,player,lean,spin,model){
   ctx.lineTo(w*.34,-h*.66);ctx.lineTo(w*.16,-h*.86);
   ctx.lineTo(-w*.16,-h*.86);ctx.lineTo(-w*.34,-h*.66);
   ctx.closePath();ctx.fill();
-  // White decal stripes sweeping over the shell
+  // 3D top deck (lighter, seen from above-behind) + side faces
+  ctx.fillStyle=shade(color,38);
+  ctx.beginPath();
+  ctx.moveTo(-w*.34,-h*.66);ctx.lineTo(w*.34,-h*.66);ctx.lineTo(w*.16,-h*.86);ctx.lineTo(-w*.16,-h*.86);
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle=shade(color,-58); // left side face
+  ctx.beginPath();ctx.moveTo(-w*.44,-h*.06);ctx.lineTo(-w*.34,-h*.66);ctx.lineTo(-w*.3,-h*.6);ctx.lineTo(-w*.38,-h*.02);ctx.closePath();ctx.fill();
+  ctx.fillStyle=shade(color,-78); // right side face
+  ctx.beginPath();ctx.moveTo(w*.44,-h*.06);ctx.lineTo(w*.34,-h*.66);ctx.lineTo(w*.3,-h*.6);ctx.lineTo(w*.38,-h*.02);ctx.closePath();ctx.fill();
+  ctx.fillStyle=shade(color,70); // nose top highlight strip
+  ctx.beginPath();ctx.moveTo(-w*.16,-h*.86);ctx.lineTo(w*.16,-h*.86);ctx.lineTo(w*.1,-h*.98);ctx.lineTo(-w*.1,-h*.98);ctx.closePath();ctx.fill();
+  // Decal stripes sweeping over the shell
   ctx.fillStyle=model?model.accent:'rgba(255,255,255,.88)';
   ctx.beginPath();
   ctx.moveTo(-w*.3,-h*.08);ctx.lineTo(-w*.13,-h*.08);ctx.lineTo(-w*.2,-h*.8);ctx.lineTo(-w*.3,-h*.62);ctx.closePath();ctx.fill();
@@ -592,6 +603,7 @@ function drawCar(cx,baseY,scale,color,player,lean,spin,model){
   wing.addColorStop(0,shade(color,45));wing.addColorStop(1,shade(color,-45));
   const ww=w*Math.min(1.02,(model?model.wing:1)); // wing stays within lane wallsctx.fillStyle=wing;ctx.fillRect(-ww/2,-h*1.24,ww,h*.2);
   ctx.fillStyle=model?model.accent:'#fff';ctx.fillRect(-ww/2,-h*1.24,ww,h*.07);
+  ctx.fillStyle=shade(color,80);ctx.fillRect(-ww/2,-h*1.3,ww,h*.06); // wing top face
   ctx.fillStyle=shade(color,-60); // wing endplates
   ctx.fillRect(-ww/2-w*.04,-h*1.3,w*.06,h*.34);ctx.fillRect(ww/2-w*.02,-h*1.3,w*.06,h*.34);
   if(model&&model.fin){ctx.fillStyle=shade(color,-30);ctx.beginPath();ctx.moveTo(-w*.05,-h*.8);ctx.lineTo(w*.05,-h*.8);ctx.lineTo(0,-h*1.18);ctx.closePath();ctx.fill();}
@@ -677,7 +689,7 @@ function render(){
     project(s.p1,camX-x,playerY+CAM_H,camZ);
     project(s.p2,camX-x-dx,playerY+CAM_H,camZ);
     x+=dx;dx+=s.curve;
-    if(s.p1.cz<=camDepth||s.p2.sy>=maxY)continue;
+    if(n<3||s.p1.cz<=camDepth||s.p2.sy>=maxY)continue; // near clip: no giant clipped walls
     s.vis=true;s.fog=n/DRAW;visible.push(s);maxY=s.p2.sy;
   }
   for(let i=visible.length-1;i>=0;i--){
@@ -705,7 +717,7 @@ function render(){
   const lean=crashT>0?0:-seg.curve*0.035*(speed/MAX);
   const bob=Math.sin(raceTime*20)*(speed/MAX)*2;
   const shx=shake&&crashT<=0?(Math.random()-.5)*shake*14:0,shy=shake&&crashT<=0?(Math.random()-.5)*shake*8:0;
-  let pScale=Math.min(W*0.17,85),carX=W/2+shx,carY=H*0.86+bob+shy,spin=0; // shrunk to fit within lane walls
+  let pScale=Math.min(W*0.20,100),carX=W/2+shx,carY=H*0.84+bob+shy,spin=0; // shrunk to fit within lane walls
   if(crashT>0){ // launched over the wall, through the grass, right out of the game screen
     const p=1-crashT/1.9;
     const out=Math.min(p/0.62,1); // keeps flying until fully off-screen, stays out briefly
@@ -722,7 +734,6 @@ function render(){
   }
   const blinkOff=respawnT>0&&Math.floor((1-respawnT)*10)%2===1; // 5 quick blinks
   if(!blinkOff)drawCar(carX,carY,pScale,playerColor,true,lean,spin,MODELS[playerModel]);
-  if(crashT<=0)drawCentreWalls(visible); // walls in front of car edges: car sits within walls
   if(shake>0.25&&crashT<=0){ // wall sparks
     ctx.fillStyle='#ffd84d';
     for(let i=0;i<8;i++)ctx.fillRect(W/2+(Math.random()-.5)*pScale*1.2,H*0.82-Math.random()*30,3,3);
