@@ -186,7 +186,7 @@ function addSeg(curve,y){
   segments.push({index:n,curve,
     p1:{y:lastY(),z:n*SEG,cx:0,cy:0,cz:0,sx:0,sy:0,sw:0,sc:0},
     p2:{y,z:(n+1)*SEG,cx:0,cy:0,cz:0,sx:0,sy:0,sw:0,sc:0},
-    track:'#d9d9de' // plain light grey, no grid,wall:band?'#f2f2f2':'#e33224',
+    track:'#d9d9de',wall:band?'#f2f2f2':'#e33224',
     ground:band?'#f7d94c':'#ffe066',lane:band?'#ffffff':null,sprites:[],cars:[]});
 }
 const easeIn=(a,b,p)=>a+(b-a)*p*p,easeIO=(a,b,p)=>a+(b-a)*((-Math.cos(p*Math.PI)/2)+.5);

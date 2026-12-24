@@ -34,7 +34,7 @@ test('laptop up/down keys, grey 3-lane track, colours, fly into grass', () => {
   assert.match(html, /ArrowUp/);
   assert.doesNotMatch(html, /ArrowDown/);
   assert.match(html, /Enter/);
-  assert.match(html, /#8e8e93|#9c9ca1/); // grey track floor
+  assert.match(html, /#d9d9de/); // grey track floor
   assert.match(html, /LANES=\[-0\.8,-0\.4,0,0\.4,0\.8\]/); // 5 lanes
   assert.match(html, /Divider walls/);
   assert.match(html, /Side walls/);
