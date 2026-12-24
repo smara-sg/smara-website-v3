@@ -175,7 +175,7 @@ function startAudio(){
 $('muteBtn').addEventListener('click',()=>{muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊';});
 
 // Track: list of segments, projected pseudo-3D. Car stays in the slot (auto-steer).
-const SEG=200,ROAD_W=950,DRAW=170,CAM_H=1400,FOV=92; // narrower track, higher camera: no near clipping
+const SEG=200,ROAD_W=1900,DRAW=170,CAM_H=1050,FOV=104; // previous correct track/camera size
 const camDepth=1/Math.tan(FOV/2*Math.PI/180),playerZOff=CAM_H*camDepth;
 const MAX=SEG*58,ACCEL=MAX/3.6,BRAKE=-MAX*1.15,COAST=-MAX/3.2,KMH=240;
 let LAPS=3;
@@ -394,7 +394,7 @@ function finish(){
 function project(p,camX,camY,camZ){
   p.cz=p.z-camZ;p.cy=p.y-camY;
   p.sc=camDepth/Math.max(p.cz,1);
-  const projW=Math.max(W*0.92,H*0.60); // portrait: road fills the width
+  const projW=Math.max(W,H*0.78); // portrait: road fills the width
   p.sx=W/2+(p.sc*(0-camX)*projW/2);
   p.sy=H*0.44-(p.sc*p.cy*H/2);
   p.sw=p.sc*ROAD_W*projW/2;
@@ -728,7 +728,7 @@ function render(){
   const lean=crashT>0?0:-seg.curve*0.085*(speed/MAX); // body roll tilt into bends
   const bob=Math.sin(raceTime*20)*(speed/MAX)*2;
   const shx=shake&&crashT<=0?(Math.random()-.5)*shake*14:0,shy=shake&&crashT<=0?(Math.random()-.5)*shake*8:0;
-  let pScale=Math.min(W*0.24,150),carX=W/2+shx,carY=H*0.82+bob+shy,spin=0; // shrunk to fit within lane walls
+  let pScale=Math.min(W*0.30,190),carX=W/2+shx,carY=H*0.82+bob+shy,spin=0; // shrunk to fit within lane walls
   if(crashT>0){ // launched over the wall, through the grass, right out of the game screen
     const p=1-crashT/1.9;
     const out=Math.min(p/0.62,1); // keeps flying until fully off-screen, stays out briefly
