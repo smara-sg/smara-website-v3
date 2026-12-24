@@ -84,6 +84,8 @@ test('the server chooses the customer and price; browser overrides cannot change
   assert.deepEqual(calls[0].params.line_items, [{ price: 'price_mountain', quantity: 1 }]);
   assert.equal(calls[0].params.client_reference_id, 'user-a');
   assert.equal(calls[0].params.saved_payment_method_options.payment_method_save, 'enabled');
+  assert.deepEqual(calls[0].params.allowed_payment_method_types, ['card']);
+  assert.equal(calls[0].params.payment_method_types, undefined);
   assert.equal(calls[0].params.payment_intent_data, undefined);
 });
 test('free gifts, unfinished products, existing purchases and disabled checkout cannot be charged', async () => {
@@ -100,6 +102,8 @@ test('saving a payment method uses setup mode without a charge or off-session bi
   const { services, calls, request } = fixture();
   assert.equal((await createBillingHandler(services)(request({ action: 'add' }))).statusCode, 200);
   assert.equal(calls[0].params.mode, 'setup');
+  assert.deepEqual(calls[0].params.allowed_payment_method_types, ['card']);
+  assert.equal(calls[0].params.payment_method_types, undefined);
   assert.equal(calls[0].params.setup_intent_data.usage, 'on_session');
   assert.equal(calls[0].params.line_items, undefined);
   assert.match(calls[0].params.custom_text.submit.message, /No charge is made now/);
