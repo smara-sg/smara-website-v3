@@ -18,7 +18,8 @@ export function createBillingServices(env = process.env, fetcher = fetch) {
       headers: { apikey: databaseKey, ...(databaseKey?.startsWith('sb_secret_') ? {} : { Authorization: `Bearer ${databaseKey}` }), 'Content-Type': 'application/json', ...options.headers },
     });
     if (!response.ok) throw new Error('Database request failed');
-    return response.status === 204 ? null : response.json();
+    const body = await response.text();
+    return body.trim() ? JSON.parse(body) : null;
   }
   async function customer(userId) {
     const query = `stripe_customers?user_id=eq.${encodeURIComponent(userId)}&select=customer_id`;

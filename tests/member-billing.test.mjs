@@ -18,6 +18,24 @@ test('server database requests use modern secret keys only as apikey, with legac
     assert.equal(calls[0].options.headers.Authorization, modern ? undefined : `Bearer ${databaseKey}`);
   }
 });
+test('a new customer is persisted when PostgREST returns an empty 201 response', async () => {
+  const env = { SUPABASE_URL: 'https://example.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test', SUPABASE_SECRET_KEY: 'sb_secret_test_only_placeholder', STRIPE_SECRET_KEY: 'sk_test_placeholder', STRIPE_BILLING_ENABLED: 'true' };
+  let stored = false;
+  let created = 0;
+  const services = createBillingServices(env, async (_url, options) => {
+    if (options.method === 'POST') {
+      assert.match(options.headers.Prefer, /return=minimal/);
+      assert.deepEqual(JSON.parse(options.body), { user_id: 'user-new', customer_id: 'cus_new' });
+      stored = true;
+      return new Response(null, { status: 201 });
+    }
+    return Response.json(stored ? [{ customer_id: 'cus_new' }] : []);
+  });
+  services.stripe.customers.create = async () => { created++; return { id: 'cus_new' }; };
+  assert.equal(await services.customer('user-new'), 'cus_new');
+  assert.equal(await services.customer('user-new'), 'cus_new');
+  assert.equal(created, 1);
+});
 test('billing stays inactive until explicitly enabled, even when credentials are present', () => {
   const env = { SUPABASE_URL: 'https://example.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test', SUPABASE_SERVICE_ROLE_KEY: 'server-test-placeholder', STRIPE_SECRET_KEY: 'sk_test_placeholder' };
   assert.equal(createBillingServices(env).configured, false);
