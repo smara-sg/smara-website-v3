@@ -608,10 +608,9 @@ function render(){
     if(s.p1.cz<=camDepth||s.p2.sy>=maxY)continue;
     s.vis=true;s.fog=n/DRAW;visible.push(s);maxY=s.p2.sy;
   }
-  for(let i=visible.length-1;i>=0;i--)drawSeg(visible[i]); // far-to-near: walls stay visible
-  for(let n=DRAW-1;n>=0;n--){
-    const s=segments[(base.index+n)%segments.length];
-    if(!s.vis)continue; // behind a hill: draw nothing, no pop-through
+  for(let i=visible.length-1;i>=0;i--){
+    const s=visible[i];
+    drawSeg(s); // far-to-near: walls stay visible, nearer walls cover sprite bases
     for(const sp of s.sprites){
       const sx=s.p1.sx+sp.side*s.p1.sw,sc=s.p1.sw*0.17;
       if(sc>2&&s.p1.sy<H+sc*3){
