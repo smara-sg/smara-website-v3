@@ -322,7 +322,7 @@ function update(dt){
     if(held.gas)speed=Math.min(speed+ACCEL*dt,MAX); // hold to accelerate
     else speed=Math.max(speed+COAST*dt,0); // release: slows right down to 0
     const safe=safeSpeed(seg.curve);
-    if(respawnT<=0&&Math.abs(seg.curve)>1.6&&speed>safe*1.75){crashT=1.9;crashDir=seg.curve>0?-1:1;shake=1;} // fly out of the track
+    if(respawnT<=0&&Math.abs(seg.curve)>1.6&&speed>safe*1.35){crashT=1.9;crashDir=seg.curve>0?-1:1;shake=1;} // fly out of the track
     else if(Math.abs(seg.curve)>1.6&&speed>safe){speed-=MAX*0.55*dt;shake=Math.min(shake+dt*3,.45);} // scrubbing wall
     else shake=Math.max(shake-dt*2,0);
   }
