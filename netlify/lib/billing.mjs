@@ -91,8 +91,8 @@ export function createBillingHandler(services) {
         client_reference_id: user.id, metadata: { smara_filters: JSON.stringify(slugs) },
         success_url: `${ORIGIN}/my-filters/?purchase=processing&session_id={CHECKOUT_SESSION_ID}`, cancel_url: `${ORIGIN}/cart/?checkout=cancelled`,
       };
-      const cartHash = createHash('sha256').update(JSON.stringify(lineItems ?? 'setup')).digest('hex').slice(0, 24);
-      const session = await services.stripe.checkout.sessions.create(params, { idempotencyKey: `smara-${body.action}-${user.id}-${cartHash}-${Math.floor(Date.now() / 600000)}` });
+      const requestHash = createHash('sha256').update(JSON.stringify(params)).digest('hex').slice(0, 24);
+      const session = await services.stripe.checkout.sessions.create(params, { idempotencyKey: `smara-${body.action}-${user.id}-${requestHash}-${Math.floor(Date.now() / 600000)}` });
       return reply(200, { url: session.url });
     } catch { return reply(503, { error: 'We couldn’t open Stripe. Please try again shortly.' }); }
   };

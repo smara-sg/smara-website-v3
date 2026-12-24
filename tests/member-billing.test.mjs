@@ -88,6 +88,18 @@ test('the server chooses the customer and price; browser overrides cannot change
   assert.equal(calls[0].params.payment_method_types, undefined);
   assert.equal(calls[0].params.payment_intent_data, undefined);
 });
+test('checkout retries reuse a key only while the complete Stripe request is unchanged', async t => {
+  t.mock.method(Date, 'now', () => 1798000000000);
+  const { services, calls, request } = fixture();
+  const handler = createBillingHandler(services);
+  const purchase = request({ action: 'purchase', filter: 'mountain-mandala' });
+  await handler(purchase);
+  await handler(purchase);
+  assert.equal(calls[0].options.idempotencyKey, calls[1].options.idempotencyKey);
+  services.customer = async () => 'cus_corrected_mapping';
+  await handler(purchase);
+  assert.notEqual(calls[0].options.idempotencyKey, calls[2].options.idempotencyKey);
+});
 test('free gifts, unfinished products, existing purchases and disabled checkout cannot be charged', async () => {
   const { services, calls, request } = fixture();
   const handler = createBillingHandler(services);
